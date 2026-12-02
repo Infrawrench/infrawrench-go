@@ -1,7 +1,7 @@
-// github.com/Infrawrench/infrawrench-go v1.136.0 | MIT | Copyright (c) 2026 Infrawrench Services, Inc.
+// github.com/Infrawrench/infrawrench-go v1.137.0 | MIT | Copyright (c) 2026 Infrawrench Services, Inc.
 // https://github.com/Infrawrench/Infrawrench
 //
-// Generated from the Infrawrench API OpenAPI 3.1 spec (API version 1.136.0).
+// Generated from the Infrawrench API OpenAPI 3.1 spec (API version 1.137.0).
 //
 // DO NOT EDIT. Regenerate with:
 //   pnpm --filter @infrawrench/web generate:sdk
@@ -1819,11 +1819,15 @@ type BillingRuleTier struct {
 
 // BillingStatus is the `BillingStatus` schema.
 type BillingStatus struct {
-	// Complimentary: Platform-granted complimentary access: all paid perks,
-	// uncapped AI chat, never billed.
+	// Complimentary: Complimentary access: all paid perks, uncapped AI chat,
+	// never billed. Granted by the platform, or by a live open source plan
+	// (`openSource`).
 	Complimentary bool           `json:"complimentary"`
 	Subscription  *Subscription  `json:"subscription"`
 	Capacity      CapacityStatus `json:"capacity"`
+	// OpenSource: The organisation's open source plan while it is live (`active`
+	// or `ending`), else null. Absent from an older server.
+	OpenSource *BillingStatusOpenSource `json:"openSource,omitempty"`
 }
 
 // BlastRadiusDependant is the `BlastRadiusDependant` schema.
@@ -14881,6 +14885,109 @@ type OnCallShiftsResponse struct {
 	Overrides []OnCallOverride `json:"overrides"`
 }
 
+// OpenSourceCriteria is the `OpenSourceCriteria` schema.
+type OpenSourceCriteria struct {
+	// MinStars: Stars the qualifying repository needs.
+	MinStars int64 `json:"minStars"`
+	// MinContributors: Contributors it needs, anonymous included.
+	MinContributors int64 `json:"minContributors"`
+	// ActiveWithinDays: It must have been pushed to within this many days.
+	ActiveWithinDays int64 `json:"activeWithinDays"`
+	// GraceDays: How long a plan carries on after its project stops qualifying.
+	GraceDays int64 `json:"graceDays"`
+}
+
+// OpenSourcePlan is the `OpenSourcePlan` schema.
+type OpenSourcePlan struct {
+	// Status: `active`; `ending` when the project no longer qualifies and the
+	// plan carries on until `endsAt`; `ended` once it has (or the organisation's
+	// own GitHub connection was dropped and the grace ran out). A newer server
+	// may add a value.
+	//
+	// One of "active", "ending", "ended".
+	Status string `json:"status"`
+	// GithubLogin: The GitHub organisation the plan was verified through, as of
+	// the last check.
+	GithubLogin string `json:"githubLogin"`
+	// Repository: The repository that qualified it, as of the last check.
+	Repository OpenSourcePlanRepository `json:"repository"`
+	VerifiedAt string                   `json:"verifiedAt"`
+	// CheckedAt: When GitHub was last asked and answered.
+	CheckedAt string `json:"checkedAt"`
+	// EndsAt: When an `ending` plan ends, or when an `ended` one did.
+	EndsAt *string `json:"endsAt"`
+	// EndReason: Why the project stopped qualifying, as a sentence. Null while
+	// active.
+	EndReason *string `json:"endReason"`
+}
+
+// OpenSourceRepositoryCheck is the `OpenSourceRepositoryCheck` schema.
+type OpenSourceRepositoryCheck struct {
+	FullName string `json:"fullName"`
+	Stars    int64  `json:"stars"`
+	// Contributors: Null when not counted: it was already short of stars, it
+	// went away mid-check, or its list is too large to count.
+	Contributors *int64 `json:"contributors"`
+	// ContributorListTooLarge: GitHub refused to list the contributors because
+	// the history is too large. Clears the contributor bar.
+	ContributorListTooLarge bool `json:"contributorListTooLarge"`
+	// License: The SPDX identifier GitHub detected; `NOASSERTION` for one it
+	// could not name.
+	License  *string `json:"license"`
+	PushedAt *string `json:"pushedAt"`
+	// Shortfalls: Every bar it missed. Empty when it qualifies.
+	Shortfalls []OpenSourceShortfall `json:"shortfalls"`
+}
+
+// OpenSourceShortfall: One bar a repository did not meet. A newer server may add
+// a value.
+type OpenSourceShortfall = string
+
+// The values OpenSourceShortfall takes.
+const (
+	OpenSourceShortfallPrivate      OpenSourceShortfall = "private"
+	OpenSourceShortfallFork         OpenSourceShortfall = "fork"
+	OpenSourceShortfallArchived     OpenSourceShortfall = "archived"
+	OpenSourceShortfallLicense      OpenSourceShortfall = "license"
+	OpenSourceShortfallStars        OpenSourceShortfall = "stars"
+	OpenSourceShortfallContributors OpenSourceShortfall = "contributors"
+	OpenSourceShortfallInactive     OpenSourceShortfall = "inactive"
+)
+
+// OpenSourceStatus is the `OpenSourceStatus` schema.
+type OpenSourceStatus struct {
+	Criteria OpenSourceCriteria `json:"criteria"`
+	// Program: The organisation's plan, current or past; null when it never had
+	// one.
+	Program *OpenSourcePlan `json:"program"`
+	// GithubAppConfigured: Whether this server has a GitHub App to verify
+	// through.
+	GithubAppConfigured bool `json:"githubAppConfigured"`
+	// GithubOrganizations: The GitHub organisations this organisation has
+	// connected the GitHub App to: what it can verify through. Personal accounts
+	// are left out.
+	GithubOrganizations []OpenSourceStatusGithubOrganizations `json:"githubOrganizations"`
+}
+
+// OpenSourceVerification is the `OpenSourceVerification` schema.
+type OpenSourceVerification struct {
+	Granted     bool   `json:"granted"`
+	GithubLogin string `json:"githubLogin"`
+	// Program: The plan, when `granted`; otherwise the organisation's earlier
+	// one, if any.
+	Program *OpenSourcePlan `json:"program"`
+	// Repositories: The organisation's most-starred public repositories that are
+	// not forks or archived, the qualifying ones first, then the closest.
+	Repositories []OpenSourceRepositoryCheck `json:"repositories"`
+}
+
+// OpenSourceVerifyRequest is the `OpenSourceVerifyRequest` schema.
+type OpenSourceVerifyRequest struct {
+	// InstallationID: A GitHub App installation this organisation connected, on
+	// a GitHub organisation.
+	InstallationID int64 `json:"installationId"`
+}
+
 // OrgAccessLevel: What everyone in the organization can do with the object.
 // `editor` is the default for an object nobody has shared.
 type OrgAccessLevel = string
@@ -23283,6 +23390,19 @@ type AlertRulesResponseEmailSettings struct {
 	AllowedDomains []string `json:"allowedDomains"`
 }
 
+// BillingStatusOpenSource is an object the spec declares inline.
+type BillingStatusOpenSource struct {
+	// Status: `active`; `ending` when the project no longer qualifies and the
+	// plan carries on until `endsAt`; `ended` once it has (or the organisation's
+	// own GitHub connection was dropped and the grace ran out). A newer server
+	// may add a value.
+	//
+	// One of "active", "ending", "ended".
+	Status      string  `json:"status"`
+	GithubLogin string  `json:"githubLogin"`
+	EndsAt      *string `json:"endsAt"`
+}
+
 // BlastRadiusDependantVia is an object the spec declares inline.
 type BlastRadiusDependantVia struct {
 	// FieldKey: The dependant's field holding the reference.
@@ -24571,6 +24691,23 @@ type ObjectSharingInputGrants struct {
 	PrincipalKind string            `json:"principalKind"`
 	PrincipalID   string            `json:"principalId"`
 	Level         ObjectAccessLevel `json:"level"`
+}
+
+// OpenSourcePlanRepository is an object the spec declares inline.
+type OpenSourcePlanRepository struct {
+	FullName string `json:"fullName"`
+	Stars    int64  `json:"stars"`
+	// Contributors: Null when GitHub's contributor list is too large to count,
+	// which clears the bar.
+	Contributors *int64 `json:"contributors"`
+	// License: The SPDX identifier GitHub detected.
+	License string `json:"license"`
+}
+
+// OpenSourceStatusGithubOrganizations is an object the spec declares inline.
+type OpenSourceStatusGithubOrganizations struct {
+	InstallationID int64   `json:"installationId"`
+	Login          *string `json:"login"`
 }
 
 // OrgConfigAlertSettingsCostAnomaly is an object the spec declares inline.

@@ -1,7 +1,7 @@
-// github.com/Infrawrench/infrawrench-go v1.136.0 | MIT | Copyright (c) 2026 Infrawrench Services, Inc.
+// github.com/Infrawrench/infrawrench-go v1.137.0 | MIT | Copyright (c) 2026 Infrawrench Services, Inc.
 // https://github.com/Infrawrench/Infrawrench
 //
-// Generated from the Infrawrench API OpenAPI 3.1 spec (API version 1.136.0).
+// Generated from the Infrawrench API OpenAPI 3.1 spec (API version 1.137.0).
 //
 // DO NOT EDIT. Regenerate with:
 //   pnpm --filter @infrawrench/web generate:sdk
@@ -4582,11 +4582,14 @@ type BillingNamespace struct {
 
 	// Capacity: `client.billing.capacity`.
 	Capacity *BillingCapacityNamespace
+	// OpenSource: `client.billing.openSource`.
+	OpenSource *BillingOpenSourceNamespace
 }
 
 func newBillingNamespace(t *transport) *BillingNamespace {
 	n := &BillingNamespace{t: t}
 	n.Capacity = newBillingCapacityNamespace(t)
+	n.OpenSource = newBillingOpenSourceNamespace(t)
 	return n
 }
 
@@ -4765,6 +4768,88 @@ func (n *BillingCapacityNamespace) Checkout(ctx context.Context, params *Billing
 		r.setJSONBody(params.Body)
 	}
 	var out *StripeRedirectURL
+	if err := n.t.do(ctx, r, &out, opts); err != nil {
+		return out, err
+	}
+	return out, nil
+}
+
+// BillingOpenSourceNamespace is `client.billing.openSource`.
+type BillingOpenSourceNamespace struct {
+	t *transport
+}
+
+func newBillingOpenSourceNamespace(t *transport) *BillingOpenSourceNamespace {
+	n := &BillingOpenSourceNamespace{t: t}
+	return n
+}
+
+// BillingOpenSourceGetParams holds the parameters for
+// `client.billing.openSource.get`.
+//
+// Every field is optional; pass nil to take the defaults.
+type BillingOpenSourceGetParams struct {
+	// OrgID: Organization id
+	//
+	// Falls back to the client's `orgId` when omitted.
+	OrgID *string
+}
+
+// Get: Get the organization's open source plan and what qualifies
+//
+// _Requires permission: `billing:read`._
+//
+// GET /api/org/{orgId}/billing/open-source
+func (n *BillingOpenSourceNamespace) Get(ctx context.Context, params *BillingOpenSourceGetParams, opts ...RequestOption) (*OpenSourceStatus, error) {
+	r := newRequest(http.MethodGet, "/api/org/{orgId}/billing/open-source")
+	if params != nil {
+		r.setPath("orgId", params.OrgID)
+	}
+	var out *OpenSourceStatus
+	if err := n.t.do(ctx, r, &out, opts); err != nil {
+		return out, err
+	}
+	return out, nil
+}
+
+// BillingOpenSourceVerifyParams holds the parameters for
+// `client.billing.openSource.verify`.
+type BillingOpenSourceVerifyParams struct {
+	// OrgID: Organization id
+	//
+	// Falls back to the client's `orgId` when omitted.
+	OrgID *string
+	// Body: the JSON request body.
+	Body OpenSourceVerifyRequest
+}
+
+// Verify: Verify a GitHub organization for the open source plan
+//
+// Checks the GitHub organisation behind one of this organisation's GitHub App
+// installations (installing the app on an organisation takes one of its owners,
+// which is the proof of control) and grants a complimentary plan when one of its
+// public repositories qualifies. A 200 with `granted: false` lists what each
+// repository missed. 404 when the installation is not one this organisation
+// connected, 400 when it is on a personal account or no longer installed, 409
+// when the GitHub organisation already backs another organisation's plan, 503
+// when GitHub cannot be asked or no GitHub App is configured.
+//
+// _Requires permission: `billing:write`._
+//
+// POST /api/org/{orgId}/billing/open-source/verify
+//
+// Raises on 400: Bad request
+//
+// Raises on 404: Not found
+//
+// Raises on 409: Conflict
+//
+// Raises on 503: A backing service this endpoint depends on is not available
+func (n *BillingOpenSourceNamespace) Verify(ctx context.Context, params BillingOpenSourceVerifyParams, opts ...RequestOption) (*OpenSourceVerification, error) {
+	r := newRequest(http.MethodPost, "/api/org/{orgId}/billing/open-source/verify")
+	r.setPath("orgId", params.OrgID)
+	r.setJSONBody(params.Body)
+	var out *OpenSourceVerification
 	if err := n.t.do(ctx, r, &out, opts); err != nil {
 		return out, err
 	}
@@ -18321,7 +18406,7 @@ type GithubInstallURLParams struct {
 	// Anything else: `agents`.
 	//
 	// One of "agents", "workflows", "settings/github-issues",
-	// "settings/pr-checks", "ci".
+	// "settings/pr-checks", "settings/billing", "ci".
 	Return *string
 }
 
