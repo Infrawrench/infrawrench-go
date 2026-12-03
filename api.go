@@ -1,7 +1,7 @@
-// github.com/Infrawrench/infrawrench-go v1.137.0 | MIT | Copyright (c) 2026 Infrawrench Services, Inc.
+// github.com/Infrawrench/infrawrench-go v1.138.0 | MIT | Copyright (c) 2026 Infrawrench Services, Inc.
 // https://github.com/Infrawrench/Infrawrench
 //
-// Generated from the Infrawrench API OpenAPI 3.1 spec (API version 1.137.0).
+// Generated from the Infrawrench API OpenAPI 3.1 spec (API version 1.138.0).
 //
 // DO NOT EDIT. Regenerate with:
 //   pnpm --filter @infrawrench/web generate:sdk
@@ -133,6 +133,8 @@ type APIV1Client struct {
 	CredentialHygiene *CredentialHygieneNamespace
 	// Credits: `client.credits`.
 	Credits *CreditsNamespace
+	// Crypto: `client.crypto`.
+	Crypto *CryptoNamespace
 	// Currency: `client.currency`.
 	Currency *CurrencyNamespace
 	// CustomCostSources: `client.customCostSources`.
@@ -388,6 +390,7 @@ func NewAPIV1Client(opts ...ClientOption) *APIV1Client {
 	c.Costs = newCostsNamespace(t)
 	c.CredentialHygiene = newCredentialHygieneNamespace(t)
 	c.Credits = newCreditsNamespace(t)
+	c.Crypto = newCryptoNamespace(t)
 	c.Currency = newCurrencyNamespace(t)
 	c.CustomCostSources = newCustomCostSourcesNamespace(t)
 	c.CustomGraphs = newCustomGraphsNamespace(t)
@@ -14026,6 +14029,898 @@ func (n *CreditsNamespace) Get(ctx context.Context, params *CreditsGetParams, op
 		r.setPath("orgId", params.OrgID)
 	}
 	var out *CreditBurndown
+	if err := n.t.do(ctx, r, &out, opts); err != nil {
+		return out, err
+	}
+	return out, nil
+}
+
+// CryptoNamespace is `client.crypto`.
+type CryptoNamespace struct {
+	t *transport
+
+	// Code: `client.crypto.code`.
+	Code *CryptoCodeNamespace
+	// Dismissals: `client.crypto.dismissals`.
+	Dismissals *CryptoDismissalsNamespace
+	// Endpoints: `client.crypto.endpoints`.
+	Endpoints *CryptoEndpointsNamespace
+	// Settings: `client.crypto.settings`.
+	Settings *CryptoSettingsNamespace
+}
+
+func newCryptoNamespace(t *transport) *CryptoNamespace {
+	n := &CryptoNamespace{t: t}
+	n.Code = newCryptoCodeNamespace(t)
+	n.Dismissals = newCryptoDismissalsNamespace(t)
+	n.Endpoints = newCryptoEndpointsNamespace(t)
+	n.Settings = newCryptoSettingsNamespace(t)
+	return n
+}
+
+// CryptoAssetsParams holds the parameters for `client.crypto.assets`.
+//
+// Every field is optional; pass nil to take the defaults.
+type CryptoAssetsParams struct {
+	// OrgID: Organization id
+	//
+	// Falls back to the client's `orgId` when omitted.
+	OrgID  *string
+	Source *CryptoInventorySource
+	Status *QuantumStatus
+	// Priority: Only this priority.
+	//
+	// One of "1", "2", "3", "4".
+	Priority *string
+	// AccountID: Only assets on this account's resources.
+	AccountID *string
+	// Dismissed: `true` lists the dismissed assets in place of the live ones.
+	//
+	// One of "true", "false".
+	Dismissed *string
+	Limit     *string
+}
+
+// Assets: List cryptography assets
+//
+// Every place the inventory found public-key cryptography, most urgent first.
+// Each asset names its source and is never merged with another source's. Assets
+// the organization dismissed are left out unless `dismissed=true`, which lists
+// those instead, each with its dismissal. SSH keys the organization holds are
+// included only for a caller with `ssh-keys:read`.
+//
+// _Requires permission: `resources:read`._
+//
+// GET /api/org/{orgId}/crypto/assets
+func (n *CryptoNamespace) Assets(ctx context.Context, params *CryptoAssetsParams, opts ...RequestOption) (*CryptoAssetList, error) {
+	r := newRequest(http.MethodGet, "/api/org/{orgId}/crypto/assets")
+	if params != nil {
+		r.setPath("orgId", params.OrgID)
+		r.addQuery("source", params.Source)
+		r.addQuery("status", params.Status)
+		r.addQuery("priority", params.Priority)
+		r.addQuery("accountId", params.AccountID)
+		r.addQuery("dismissed", params.Dismissed)
+		r.addQuery("limit", params.Limit)
+	}
+	var out *CryptoAssetList
+	if err := n.t.do(ctx, r, &out, opts); err != nil {
+		return out, err
+	}
+	return out, nil
+}
+
+// CryptoCbomParams holds the parameters for `client.crypto.cbom`.
+//
+// Every field is optional; pass nil to take the defaults.
+type CryptoCbomParams struct {
+	// OrgID: Organization id
+	//
+	// Falls back to the client's `orgId` when omitted.
+	OrgID *string
+}
+
+// Cbom: Export the inventory as a CycloneDX CBOM
+//
+// The inventory as a CycloneDX 1.7 cryptography bill of materials. Every asset
+// is in it, dismissed ones included: a dismissal is the organization's decision
+// about an asset, not a statement that it is gone. What the scanner found in
+// listed GitHub repositories is in it too, each file named
+// `github.com/<owner>/<name>/<path>`; past 50,000 of those the rest are left out
+// and the `X-Infrawrench-Code-Assets-Omitted` response header says how many. No
+// key, certificate or secret is in the document.
+//
+// _Requires permission: `resources:read`._
+//
+// GET /api/org/{orgId}/crypto/cbom
+func (n *CryptoNamespace) Cbom(ctx context.Context, params *CryptoCbomParams, opts ...RequestOption) (*string, error) {
+	r := newRequest(http.MethodGet, "/api/org/{orgId}/crypto/cbom")
+	if params != nil {
+		r.setPath("orgId", params.OrgID)
+	}
+	var out *string
+	if err := n.t.do(ctx, r, &out, opts); err != nil {
+		return out, err
+	}
+	return out, nil
+}
+
+// CryptoForgeParams holds the parameters for `client.crypto.forge`.
+//
+// Every field is optional; pass nil to take the defaults.
+type CryptoForgeParams struct {
+	// OrgID: Organization id
+	//
+	// Falls back to the client's `orgId` when omitted.
+	OrgID *string
+}
+
+// Forge: Link to the code inventory on git.infrawrench.com
+//
+// Where the organization's repositories' cryptography inventory is shown: its
+// namespace's Cryptography page on git.infrawrench.com. A link only. The forge
+// decides who reads each repository, so this API never counts or lists what is
+// behind it.
+//
+// _Requires permission: `resources:read`._
+//
+// GET /api/org/{orgId}/crypto/forge
+func (n *CryptoNamespace) Forge(ctx context.Context, params *CryptoForgeParams, opts ...RequestOption) (*CryptoForgeLink, error) {
+	r := newRequest(http.MethodGet, "/api/org/{orgId}/crypto/forge")
+	if params != nil {
+		r.setPath("orgId", params.OrgID)
+	}
+	var out *CryptoForgeLink
+	if err := n.t.do(ctx, r, &out, opts); err != nil {
+		return out, err
+	}
+	return out, nil
+}
+
+// CryptoGetParams holds the parameters for `client.crypto.get`.
+//
+// Every field is optional; pass nil to take the defaults.
+type CryptoGetParams struct {
+	// OrgID: Organization id
+	//
+	// Falls back to the client's `orgId` when omitted.
+	OrgID *string
+}
+
+// Get: Summarize the cryptography inventory
+//
+// Counts of the organization's public-key cryptography by quantum status,
+// priority and source, the state of its endpoints, and the published deadlines
+// with their sources. Computed from already-synced resource state, the keys
+// Infrawrench holds and the latest endpoint probes; no provider API calls are
+// made. `unknown` is its own bucket and is never folded into another.
+//
+// _Requires permission: `resources:read`._
+//
+// GET /api/org/{orgId}/crypto
+func (n *CryptoNamespace) Get(ctx context.Context, params *CryptoGetParams, opts ...RequestOption) (*CryptoSummary, error) {
+	r := newRequest(http.MethodGet, "/api/org/{orgId}/crypto")
+	if params != nil {
+		r.setPath("orgId", params.OrgID)
+	}
+	var out *CryptoSummary
+	if err := n.t.do(ctx, r, &out, opts); err != nil {
+		return out, err
+	}
+	return out, nil
+}
+
+// CryptoCodeNamespace is `client.crypto.code`.
+type CryptoCodeNamespace struct {
+	t *transport
+
+	// Dismissals: `client.crypto.code.dismissals`.
+	Dismissals *CryptoCodeDismissalsNamespace
+	// Repositories: `client.crypto.code.repositories`.
+	Repositories *CryptoCodeRepositoriesNamespace
+	// Settings: `client.crypto.code.settings`.
+	Settings *CryptoCodeSettingsNamespace
+}
+
+func newCryptoCodeNamespace(t *transport) *CryptoCodeNamespace {
+	n := &CryptoCodeNamespace{t: t}
+	n.Dismissals = newCryptoCodeDismissalsNamespace(t)
+	n.Repositories = newCryptoCodeRepositoriesNamespace(t)
+	n.Settings = newCryptoCodeSettingsNamespace(t)
+	return n
+}
+
+// CryptoCodeAssetsParams holds the parameters for `client.crypto.code.assets`.
+//
+// Every field is optional; pass nil to take the defaults.
+type CryptoCodeAssetsParams struct {
+	// OrgID: Organization id
+	//
+	// Falls back to the client's `orgId` when omitted.
+	OrgID        *string
+	RepositoryID *string
+	Status       *QuantumStatus
+	// Priority: One of "1", "2", "3", "4".
+	Priority *string
+	// Usage: One of "key-exchange", "encryption", "signature", "certificate",
+	// "stored-key", "ssh-host-key", "ssh-user-key", "library".
+	Usage *string
+	// Path: Only files whose path starts with this.
+	Path *string
+	// Dismissed: `true` lists the dismissed assets in place of the live ones.
+	//
+	// One of "true", "false".
+	Dismissed *string
+	Limit     *string
+}
+
+// Assets: List cryptography found in GitHub repositories
+//
+// The assets of each listed repository's newest finished scan, most urgent
+// first. Every one is a static finding. A committed private key is listed by its
+// type and its place, with `detail.leakedPrivateKey`; nothing of the key is
+// stored.
+//
+// _Requires permission: `resources:read`._
+//
+// GET /api/org/{orgId}/crypto/code/assets
+func (n *CryptoCodeNamespace) Assets(ctx context.Context, params *CryptoCodeAssetsParams, opts ...RequestOption) (*CodeCryptoAssetList, error) {
+	r := newRequest(http.MethodGet, "/api/org/{orgId}/crypto/code/assets")
+	if params != nil {
+		r.setPath("orgId", params.OrgID)
+		r.addQuery("repositoryId", params.RepositoryID)
+		r.addQuery("status", params.Status)
+		r.addQuery("priority", params.Priority)
+		r.addQuery("usage", params.Usage)
+		r.addQuery("path", params.Path)
+		r.addQuery("dismissed", params.Dismissed)
+		r.addQuery("limit", params.Limit)
+	}
+	var out *CodeCryptoAssetList
+	if err := n.t.do(ctx, r, &out, opts); err != nil {
+		return out, err
+	}
+	return out, nil
+}
+
+// CryptoCodeDismissalsNamespace is `client.crypto.code.dismissals`.
+type CryptoCodeDismissalsNamespace struct {
+	t *transport
+}
+
+func newCryptoCodeDismissalsNamespace(t *transport) *CryptoCodeDismissalsNamespace {
+	n := &CryptoCodeDismissalsNamespace{t: t}
+	return n
+}
+
+// CryptoCodeDismissalsCreateParams holds the parameters for
+// `client.crypto.code.dismissals.create`.
+type CryptoCodeDismissalsCreateParams struct {
+	// OrgID: Organization id
+	//
+	// Falls back to the client's `orgId` when omitted.
+	OrgID *string
+	// Body: the JSON request body.
+	Body CodeCryptoDismissalCreate
+}
+
+// Create: Dismiss a code asset
+//
+// Accept an asset in a repository. It leaves the list and the counts and stays
+// dismissed through later scans. Idempotent. Audit-logged.
+//
+// _Requires permission: `resources:write`._
+//
+// POST /api/org/{orgId}/crypto/code/dismissals
+//
+// Raises on 400: Bad request
+//
+// Raises on 404: Not found
+func (n *CryptoCodeDismissalsNamespace) Create(ctx context.Context, params CryptoCodeDismissalsCreateParams, opts ...RequestOption) (*CryptoDismissal, error) {
+	r := newRequest(http.MethodPost, "/api/org/{orgId}/crypto/code/dismissals")
+	r.setPath("orgId", params.OrgID)
+	r.setJSONBody(params.Body)
+	var out *CryptoDismissal
+	if err := n.t.do(ctx, r, &out, opts); err != nil {
+		return out, err
+	}
+	return out, nil
+}
+
+// CryptoCodeDismissalsDeleteParams holds the parameters for
+// `client.crypto.code.dismissals.delete`.
+type CryptoCodeDismissalsDeleteParams struct {
+	// OrgID: Organization id
+	//
+	// Falls back to the client's `orgId` when omitted.
+	OrgID        *string
+	RepositoryID string
+	// AssetKey: An asset's `key`, as the asset list returns it.
+	AssetKey string
+}
+
+// Delete: Restore a dismissed code asset
+//
+// _Requires permission: `resources:write`._
+//
+// DELETE /api/org/{orgId}/crypto/code/dismissals
+//
+// Raises on 400: Bad request
+//
+// Raises on 404: Not found
+func (n *CryptoCodeDismissalsNamespace) Delete(ctx context.Context, params CryptoCodeDismissalsDeleteParams, opts ...RequestOption) error {
+	r := newRequest(http.MethodDelete, "/api/org/{orgId}/crypto/code/dismissals")
+	r.setPath("orgId", params.OrgID)
+	r.addQuery("repositoryId", params.RepositoryID)
+	r.addQuery("assetKey", params.AssetKey)
+	return n.t.do(ctx, r, nil, opts)
+}
+
+// CryptoCodeRepositoriesNamespace is `client.crypto.code.repositories`.
+type CryptoCodeRepositoriesNamespace struct {
+	t *transport
+}
+
+func newCryptoCodeRepositoriesNamespace(t *transport) *CryptoCodeRepositoriesNamespace {
+	n := &CryptoCodeRepositoriesNamespace{t: t}
+	return n
+}
+
+// CryptoCodeRepositoriesCreateParams holds the parameters for
+// `client.crypto.code.repositories.create`.
+type CryptoCodeRepositoriesCreateParams struct {
+	// OrgID: Organization id
+	//
+	// Falls back to the client's `orgId` when omitted.
+	OrgID *string
+	// Body: the JSON request body.
+	Body CodeCryptoRepositoryCreate
+}
+
+// Create: List a GitHub repository for scanning
+//
+// The installation has to be one the organization connected. The first scan is
+// asked for at once. Answers 409 for a repository already on the list.
+// Audit-logged.
+//
+// _Requires permission: `org:settings:write`._
+//
+// POST /api/org/{orgId}/crypto/code/repositories
+//
+// Raises on 400: Bad request
+//
+// Raises on 409: Conflict
+func (n *CryptoCodeRepositoriesNamespace) Create(ctx context.Context, params CryptoCodeRepositoriesCreateParams, opts ...RequestOption) (*CodeCryptoRepository, error) {
+	r := newRequest(http.MethodPost, "/api/org/{orgId}/crypto/code/repositories")
+	r.setPath("orgId", params.OrgID)
+	r.setJSONBody(params.Body)
+	var out *CodeCryptoRepository
+	if err := n.t.do(ctx, r, &out, opts); err != nil {
+		return out, err
+	}
+	return out, nil
+}
+
+// CryptoCodeRepositoriesDeleteParams holds the parameters for
+// `client.crypto.code.repositories.delete`.
+type CryptoCodeRepositoriesDeleteParams struct {
+	// OrgID: Organization id
+	//
+	// Falls back to the client's `orgId` when omitted.
+	OrgID        *string
+	RepositoryID string
+}
+
+// Delete: Take a repository off the list
+//
+// Removes the repository with its scans. Its dismissals are kept by the
+// repository's name, so they apply again if it is listed again. Audit-logged.
+//
+// _Requires permission: `org:settings:write`._
+//
+// DELETE /api/org/{orgId}/crypto/code/repositories/{repositoryId}
+//
+// Raises on 404: Not found
+func (n *CryptoCodeRepositoriesNamespace) Delete(ctx context.Context, params CryptoCodeRepositoriesDeleteParams, opts ...RequestOption) error {
+	r := newRequest(http.MethodDelete, "/api/org/{orgId}/crypto/code/repositories/{repositoryId}")
+	r.setPath("orgId", params.OrgID)
+	r.setPath("repositoryId", params.RepositoryID)
+	return n.t.do(ctx, r, nil, opts)
+}
+
+// CryptoCodeRepositoriesGetParams holds the parameters for
+// `client.crypto.code.repositories.get`.
+//
+// Every field is optional; pass nil to take the defaults.
+type CryptoCodeRepositoriesGetParams struct {
+	// OrgID: Organization id
+	//
+	// Falls back to the client's `orgId` when omitted.
+	OrgID *string
+}
+
+// Get: List scanned GitHub repositories
+//
+// The GitHub repositories the organization listed for cryptography scanning,
+// each with the counts of its newest finished scan and that scan's caps and
+// skipped files. A scan reads the default branch through the organization's
+// GitHub App installation with static analysis only; nothing from a repository
+// is run and no file content is stored.
+//
+// _Requires permission: `resources:read`._
+//
+// GET /api/org/{orgId}/crypto/code/repositories
+func (n *CryptoCodeRepositoriesNamespace) Get(ctx context.Context, params *CryptoCodeRepositoriesGetParams, opts ...RequestOption) (*CodeCryptoRepositoryList, error) {
+	r := newRequest(http.MethodGet, "/api/org/{orgId}/crypto/code/repositories")
+	if params != nil {
+		r.setPath("orgId", params.OrgID)
+	}
+	var out *CodeCryptoRepositoryList
+	if err := n.t.do(ctx, r, &out, opts); err != nil {
+		return out, err
+	}
+	return out, nil
+}
+
+// CryptoCodeRepositoriesScanParams holds the parameters for
+// `client.crypto.code.repositories.scan`.
+type CryptoCodeRepositoriesScanParams struct {
+	// OrgID: Organization id
+	//
+	// Falls back to the client's `orgId` when omitted.
+	OrgID        *string
+	RepositoryID string
+}
+
+// Scan: Scan a repository now
+//
+// Asks for a scan of the default branch's head. The scan is queued, not run by
+// this request: the scanner starts it within a minute, and the repository's
+// `runningScan` and `lastScan` say how it went. Answers 409 for a repository
+// that is off, while a scan is already waiting or running, and within a minute
+// of its last scan.
+//
+// _Requires permission: `resources:write`._
+//
+// POST /api/org/{orgId}/crypto/code/repositories/{repositoryId}/scan
+//
+// Raises on 404: Not found
+//
+// Raises on 409: Conflict
+func (n *CryptoCodeRepositoriesNamespace) Scan(ctx context.Context, params CryptoCodeRepositoriesScanParams, opts ...RequestOption) (*CodeCryptoRepository, error) {
+	r := newRequest(http.MethodPost, "/api/org/{orgId}/crypto/code/repositories/{repositoryId}/scan")
+	r.setPath("orgId", params.OrgID)
+	r.setPath("repositoryId", params.RepositoryID)
+	var out *CodeCryptoRepository
+	if err := n.t.do(ctx, r, &out, opts); err != nil {
+		return out, err
+	}
+	return out, nil
+}
+
+// CryptoCodeRepositoriesUpdateParams holds the parameters for
+// `client.crypto.code.repositories.update`.
+type CryptoCodeRepositoriesUpdateParams struct {
+	// OrgID: Organization id
+	//
+	// Falls back to the client's `orgId` when omitted.
+	OrgID        *string
+	RepositoryID string
+	// Body: the JSON request body.
+	Body CodeCryptoRepositoryUpdate
+}
+
+// Update: Turn scanning of a repository on or off
+//
+// _Requires permission: `org:settings:write`._
+//
+// PUT /api/org/{orgId}/crypto/code/repositories/{repositoryId}
+//
+// Raises on 400: Bad request
+//
+// Raises on 404: Not found
+func (n *CryptoCodeRepositoriesNamespace) Update(ctx context.Context, params CryptoCodeRepositoriesUpdateParams, opts ...RequestOption) (*CodeCryptoRepository, error) {
+	r := newRequest(http.MethodPut, "/api/org/{orgId}/crypto/code/repositories/{repositoryId}")
+	r.setPath("orgId", params.OrgID)
+	r.setPath("repositoryId", params.RepositoryID)
+	r.setJSONBody(params.Body)
+	var out *CodeCryptoRepository
+	if err := n.t.do(ctx, r, &out, opts); err != nil {
+		return out, err
+	}
+	return out, nil
+}
+
+// CryptoCodeSettingsNamespace is `client.crypto.code.settings`.
+type CryptoCodeSettingsNamespace struct {
+	t *transport
+}
+
+func newCryptoCodeSettingsNamespace(t *transport) *CryptoCodeSettingsNamespace {
+	n := &CryptoCodeSettingsNamespace{t: t}
+	return n
+}
+
+// CryptoCodeSettingsGetParams holds the parameters for
+// `client.crypto.code.settings.get`.
+//
+// Every field is optional; pass nil to take the defaults.
+type CryptoCodeSettingsGetParams struct {
+	// OrgID: Organization id
+	//
+	// Falls back to the client's `orgId` when omitted.
+	OrgID *string
+}
+
+// Get: Get the code scanning settings
+//
+// _Requires permission: `org:settings:write`._
+//
+// GET /api/org/{orgId}/crypto/code/settings
+func (n *CryptoCodeSettingsNamespace) Get(ctx context.Context, params *CryptoCodeSettingsGetParams, opts ...RequestOption) (*CodeCryptoSettings, error) {
+	r := newRequest(http.MethodGet, "/api/org/{orgId}/crypto/code/settings")
+	if params != nil {
+		r.setPath("orgId", params.OrgID)
+	}
+	var out *CodeCryptoSettings
+	if err := n.t.do(ctx, r, &out, opts); err != nil {
+		return out, err
+	}
+	return out, nil
+}
+
+// CryptoCodeSettingsUpdateParams holds the parameters for
+// `client.crypto.code.settings.update`.
+type CryptoCodeSettingsUpdateParams struct {
+	// OrgID: Organization id
+	//
+	// Falls back to the client's `orgId` when omitted.
+	OrgID *string
+	// Body: the JSON request body.
+	Body CodeCryptoSettingsUpdate
+}
+
+// Update: Update the code scanning settings
+//
+// Audit-logged.
+//
+// _Requires permission: `org:settings:write`._
+//
+// PUT /api/org/{orgId}/crypto/code/settings
+//
+// Raises on 400: Bad request
+func (n *CryptoCodeSettingsNamespace) Update(ctx context.Context, params CryptoCodeSettingsUpdateParams, opts ...RequestOption) (*CodeCryptoSettings, error) {
+	r := newRequest(http.MethodPut, "/api/org/{orgId}/crypto/code/settings")
+	r.setPath("orgId", params.OrgID)
+	r.setJSONBody(params.Body)
+	var out *CodeCryptoSettings
+	if err := n.t.do(ctx, r, &out, opts); err != nil {
+		return out, err
+	}
+	return out, nil
+}
+
+// CryptoDismissalsNamespace is `client.crypto.dismissals`.
+type CryptoDismissalsNamespace struct {
+	t *transport
+}
+
+func newCryptoDismissalsNamespace(t *transport) *CryptoDismissalsNamespace {
+	n := &CryptoDismissalsNamespace{t: t}
+	return n
+}
+
+// CryptoDismissalsCreateParams holds the parameters for
+// `client.crypto.dismissals.create`.
+type CryptoDismissalsCreateParams struct {
+	// OrgID: Organization id
+	//
+	// Falls back to the client's `orgId` when omitted.
+	OrgID *string
+	// Body: the JSON request body.
+	Body CryptoDismissalCreate
+}
+
+// Create: Dismiss a cryptography asset
+//
+// Accept an asset. It leaves the list and the counts, keeps being computed, and
+// is reported under `dismissed=true` for as long as it exists. Idempotent:
+// dismissing an already-dismissed asset rewrites the note and the author.
+// Audit-logged.
+//
+// _Requires permission: `resources:write`._
+//
+// POST /api/org/{orgId}/crypto/dismissals
+//
+// Raises on 400: Bad request
+func (n *CryptoDismissalsNamespace) Create(ctx context.Context, params CryptoDismissalsCreateParams, opts ...RequestOption) (*CryptoDismissal, error) {
+	r := newRequest(http.MethodPost, "/api/org/{orgId}/crypto/dismissals")
+	r.setPath("orgId", params.OrgID)
+	r.setJSONBody(params.Body)
+	var out *CryptoDismissal
+	if err := n.t.do(ctx, r, &out, opts); err != nil {
+		return out, err
+	}
+	return out, nil
+}
+
+// CryptoDismissalsDeleteParams holds the parameters for
+// `client.crypto.dismissals.delete`.
+type CryptoDismissalsDeleteParams struct {
+	// OrgID: Organization id
+	//
+	// Falls back to the client's `orgId` when omitted.
+	OrgID *string
+	// AssetKey: An asset's `key`, as the asset list returns it.
+	AssetKey string
+}
+
+// Delete: Restore a dismissed cryptography asset
+//
+// Undo a dismissal, putting the asset back on the list.
+//
+// _Requires permission: `resources:write`._
+//
+// DELETE /api/org/{orgId}/crypto/dismissals
+//
+// Raises on 400: Bad request
+//
+// Raises on 404: Not found
+func (n *CryptoDismissalsNamespace) Delete(ctx context.Context, params CryptoDismissalsDeleteParams, opts ...RequestOption) error {
+	r := newRequest(http.MethodDelete, "/api/org/{orgId}/crypto/dismissals")
+	r.setPath("orgId", params.OrgID)
+	r.addQuery("assetKey", params.AssetKey)
+	return n.t.do(ctx, r, nil, opts)
+}
+
+// CryptoEndpointsNamespace is `client.crypto.endpoints`.
+type CryptoEndpointsNamespace struct {
+	t *transport
+}
+
+func newCryptoEndpointsNamespace(t *transport) *CryptoEndpointsNamespace {
+	n := &CryptoEndpointsNamespace{t: t}
+	return n
+}
+
+// CryptoEndpointsCreateParams holds the parameters for
+// `client.crypto.endpoints.create`.
+type CryptoEndpointsCreateParams struct {
+	// OrgID: Organization id
+	//
+	// Falls back to the client's `orgId` when omitted.
+	OrgID *string
+	// Body: the JSON request body.
+	Body CryptoEndpointCreate
+}
+
+// Create: Add an endpoint to probe
+//
+// Add one of the organization's own endpoints by hand. Probes connect only to
+// public addresses, checked on the address actually connected to, send no
+// credentials and read nothing past the handshake. An endpoint discovery already
+// found becomes a manual one. Audit-logged.
+//
+// _Requires permission: `org:settings:write`._
+//
+// POST /api/org/{orgId}/crypto/endpoints
+//
+// Raises on 400: Bad request
+//
+// Raises on 409: Conflict
+func (n *CryptoEndpointsNamespace) Create(ctx context.Context, params CryptoEndpointsCreateParams, opts ...RequestOption) (*CryptoEndpoint, error) {
+	r := newRequest(http.MethodPost, "/api/org/{orgId}/crypto/endpoints")
+	r.setPath("orgId", params.OrgID)
+	r.setJSONBody(params.Body)
+	var out *CryptoEndpoint
+	if err := n.t.do(ctx, r, &out, opts); err != nil {
+		return out, err
+	}
+	return out, nil
+}
+
+// CryptoEndpointsDeleteParams holds the parameters for
+// `client.crypto.endpoints.delete`.
+type CryptoEndpointsDeleteParams struct {
+	// OrgID: Organization id
+	//
+	// Falls back to the client's `orgId` when omitted.
+	OrgID      *string
+	EndpointID string
+}
+
+// Delete: Remove a manual endpoint
+//
+// Remove an endpoint added by hand, with its probes. A discovered endpoint
+// answers 409: the next discovery would find it again, so turn it off instead.
+// Audit-logged.
+//
+// _Requires permission: `org:settings:write`._
+//
+// DELETE /api/org/{orgId}/crypto/endpoints/{endpointId}
+//
+// Raises on 404: Not found
+//
+// Raises on 409: Conflict
+func (n *CryptoEndpointsNamespace) Delete(ctx context.Context, params CryptoEndpointsDeleteParams, opts ...RequestOption) error {
+	r := newRequest(http.MethodDelete, "/api/org/{orgId}/crypto/endpoints/{endpointId}")
+	r.setPath("orgId", params.OrgID)
+	r.setPath("endpointId", params.EndpointID)
+	return n.t.do(ctx, r, nil, opts)
+}
+
+// CryptoEndpointsGetParams holds the parameters for
+// `client.crypto.endpoints.get`.
+//
+// Every field is optional; pass nil to take the defaults.
+type CryptoEndpointsGetParams struct {
+	// OrgID: Organization id
+	//
+	// Falls back to the client's `orgId` when omitted.
+	OrgID *string
+}
+
+// Get: List probed endpoints
+//
+// The endpoints probes go to, each with what its latest probe saw. Only the
+// organization's own: hostnames its synced resources expose, SSH hosts it
+// already connects to, and endpoints an admin added.
+//
+// _Requires permission: `resources:read`._
+//
+// GET /api/org/{orgId}/crypto/endpoints
+func (n *CryptoEndpointsNamespace) Get(ctx context.Context, params *CryptoEndpointsGetParams, opts ...RequestOption) (*CryptoEndpointList, error) {
+	r := newRequest(http.MethodGet, "/api/org/{orgId}/crypto/endpoints")
+	if params != nil {
+		r.setPath("orgId", params.OrgID)
+	}
+	var out *CryptoEndpointList
+	if err := n.t.do(ctx, r, &out, opts); err != nil {
+		return out, err
+	}
+	return out, nil
+}
+
+// CryptoEndpointsProbeParams holds the parameters for
+// `client.crypto.endpoints.probe`.
+type CryptoEndpointsProbeParams struct {
+	// OrgID: Organization id
+	//
+	// Falls back to the client's `orgId` when omitted.
+	OrgID      *string
+	EndpointID string
+}
+
+// Probe: Probe an endpoint now
+//
+// Run the TLS or SSH handshake against one listed endpoint and return it with
+// what the probe saw. A probe that does not get through is a result with an
+// `errorClass`, not an error. Answers 409 while probing is off, for a disabled
+// endpoint, and within a minute of the endpoint's last probe.
+//
+// _Requires permission: `resources:write`._
+//
+// POST /api/org/{orgId}/crypto/endpoints/{endpointId}/probe
+//
+// Raises on 404: Not found
+//
+// Raises on 409: Conflict
+func (n *CryptoEndpointsNamespace) Probe(ctx context.Context, params CryptoEndpointsProbeParams, opts ...RequestOption) (*CryptoEndpoint, error) {
+	r := newRequest(http.MethodPost, "/api/org/{orgId}/crypto/endpoints/{endpointId}/probe")
+	r.setPath("orgId", params.OrgID)
+	r.setPath("endpointId", params.EndpointID)
+	var out *CryptoEndpoint
+	if err := n.t.do(ctx, r, &out, opts); err != nil {
+		return out, err
+	}
+	return out, nil
+}
+
+// CryptoEndpointsUpdateParams holds the parameters for
+// `client.crypto.endpoints.update`.
+type CryptoEndpointsUpdateParams struct {
+	// OrgID: Organization id
+	//
+	// Falls back to the client's `orgId` when omitted.
+	OrgID      *string
+	EndpointID string
+	// Body: the JSON request body.
+	Body CryptoEndpointUpdate
+}
+
+// Update: Edit or turn off an endpoint
+//
+// A manual endpoint can be pointed at another host, port or protocol, which
+// drops what was seen at the old one. A discovered endpoint can only be turned
+// on or off. Audit-logged.
+//
+// _Requires permission: `org:settings:write`._
+//
+// PUT /api/org/{orgId}/crypto/endpoints/{endpointId}
+//
+// Raises on 400: Bad request
+//
+// Raises on 404: Not found
+//
+// Raises on 409: Conflict
+func (n *CryptoEndpointsNamespace) Update(ctx context.Context, params CryptoEndpointsUpdateParams, opts ...RequestOption) (*CryptoEndpoint, error) {
+	r := newRequest(http.MethodPut, "/api/org/{orgId}/crypto/endpoints/{endpointId}")
+	r.setPath("orgId", params.OrgID)
+	r.setPath("endpointId", params.EndpointID)
+	r.setJSONBody(params.Body)
+	var out *CryptoEndpoint
+	if err := n.t.do(ctx, r, &out, opts); err != nil {
+		return out, err
+	}
+	return out, nil
+}
+
+// CryptoSettingsNamespace is `client.crypto.settings`.
+type CryptoSettingsNamespace struct {
+	t *transport
+}
+
+func newCryptoSettingsNamespace(t *transport) *CryptoSettingsNamespace {
+	n := &CryptoSettingsNamespace{t: t}
+	return n
+}
+
+// CryptoSettingsGetParams holds the parameters for `client.crypto.settings.get`.
+//
+// Every field is optional; pass nil to take the defaults.
+type CryptoSettingsGetParams struct {
+	// OrgID: Organization id
+	//
+	// Falls back to the client's `orgId` when omitted.
+	OrgID *string
+}
+
+// Get: Get the quantum readiness settings
+//
+// An organization that never saved reads the shipped defaults: probing on, newly
+// introduced classical cryptography a `should-fix`.
+//
+// _Requires permission: `org:settings:write`._
+//
+// GET /api/org/{orgId}/crypto/settings
+func (n *CryptoSettingsNamespace) Get(ctx context.Context, params *CryptoSettingsGetParams, opts ...RequestOption) (*CryptoSettings, error) {
+	r := newRequest(http.MethodGet, "/api/org/{orgId}/crypto/settings")
+	if params != nil {
+		r.setPath("orgId", params.OrgID)
+	}
+	var out *CryptoSettings
+	if err := n.t.do(ctx, r, &out, opts); err != nil {
+		return out, err
+	}
+	return out, nil
+}
+
+// CryptoSettingsUpdateParams holds the parameters for
+// `client.crypto.settings.update`.
+type CryptoSettingsUpdateParams struct {
+	// OrgID: Organization id
+	//
+	// Falls back to the client's `orgId` when omitted.
+	OrgID *string
+	// Body: the JSON request body.
+	Body CryptoSettingsUpdate
+}
+
+// Update: Update the quantum readiness settings
+//
+// Turning probing off stops scheduled probes and refuses probes asked for by
+// hand. What earlier probes saw stays in the inventory. Audit-logged.
+//
+// _Requires permission: `org:settings:write`._
+//
+// PUT /api/org/{orgId}/crypto/settings
+//
+// Raises on 400: Bad request
+func (n *CryptoSettingsNamespace) Update(ctx context.Context, params CryptoSettingsUpdateParams, opts ...RequestOption) (*CryptoSettings, error) {
+	r := newRequest(http.MethodPut, "/api/org/{orgId}/crypto/settings")
+	r.setPath("orgId", params.OrgID)
+	r.setJSONBody(params.Body)
+	var out *CryptoSettings
 	if err := n.t.do(ctx, r, &out, opts); err != nil {
 		return out, err
 	}

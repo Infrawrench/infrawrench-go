@@ -1,7 +1,7 @@
-// github.com/Infrawrench/infrawrench-go v1.137.0 | MIT | Copyright (c) 2026 Infrawrench Services, Inc.
+// github.com/Infrawrench/infrawrench-go v1.138.0 | MIT | Copyright (c) 2026 Infrawrench Services, Inc.
 // https://github.com/Infrawrench/Infrawrench
 //
-// Generated from the Infrawrench API OpenAPI 3.1 spec (API version 1.137.0).
+// Generated from the Infrawrench API OpenAPI 3.1 spec (API version 1.138.0).
 //
 // DO NOT EDIT. Regenerate with:
 //   pnpm --filter @infrawrench/web generate:sdk
@@ -3807,6 +3807,158 @@ type CiVariable struct {
 	UpdatedAt string `json:"updatedAt"`
 }
 
+// CodeCryptoAsset is the `CodeCryptoAsset` schema.
+type CodeCryptoAsset struct {
+	// Key: The asset's stable identity, which a dismissal is recorded against:
+	// the file, the rule, the algorithm and the matched call, not the line, so
+	// code moving above it leaves it the same asset.
+	Key   string `json:"key"`
+	Label string `json:"label"`
+	// Source: Found by static analysis. A model's assessment is never mixed in.
+	//
+	// One of "static".
+	Source       string `json:"source"`
+	RepositoryID string `json:"repositoryId"`
+	Repo         string `json:"repo"`
+	CommitSha    string `json:"commitSha"`
+	// URL: The file at that commit on GitHub, at the line.
+	URL       string                  `json:"url"`
+	Location  CodeCryptoAssetLocation `json:"location"`
+	Algorithm string                  `json:"algorithm"`
+	KeySize   *int64                  `json:"keySize,omitempty"`
+	Curve     *string                 `json:"curve,omitempty"`
+	// Usage: One of "key-exchange", "encryption", "signature", "certificate",
+	// "stored-key", "ssh-host-key", "ssh-user-key", "library".
+	Usage    string         `json:"usage"`
+	Status   QuantumStatus  `json:"status"`
+	Priority CryptoPriority `json:"priority"`
+	// Confidence: One of "confirmed", "likely", "possible".
+	Confidence string `json:"confidence"`
+	// RuleID: The scanner rule that matched.
+	RuleID string `json:"ruleId"`
+	// Detail: What the scanner knows beyond the common fields: the matched call
+	// (`match`, at most 200 characters), the language, `leakedPrivateKey` for a
+	// committed private key. Never a key and never more of the file than the
+	// match.
+	Detail    map[string]any   `json:"detail"`
+	Dismissal *CryptoDismissal `json:"dismissal,omitempty"`
+}
+
+// CodeCryptoAssetList is the `CodeCryptoAssetList` schema.
+type CodeCryptoAssetList struct {
+	// Assets: Most urgent first: priority, then status, then place. At most
+	// `limit`.
+	Assets      []CodeCryptoAsset `json:"assets"`
+	TotalCount  int64             `json:"totalCount"`
+	Counts      CryptoAssetCounts `json:"counts"`
+	GeneratedAt string            `json:"generatedAt"`
+}
+
+// CodeCryptoDismissalCreate is the `CodeCryptoDismissalCreate` schema.
+type CodeCryptoDismissalCreate struct {
+	RepositoryID string `json:"repositoryId"`
+	// AssetKey: An asset's `key`, as the asset list returns it.
+	AssetKey string  `json:"assetKey"`
+	Reason   *string `json:"reason,omitempty"`
+}
+
+// CodeCryptoRepository is the `CodeCryptoRepository` schema.
+type CodeCryptoRepository struct {
+	ID string `json:"id"`
+	// InstallationID: The GitHub App installation the repository is read
+	// through.
+	InstallationID int64 `json:"installationId"`
+	// Repo: `owner/name`.
+	Repo string `json:"repo"`
+	// Enabled: A repository that is off stays listed, keeps its last scan and is
+	// not rescanned.
+	Enabled        bool              `json:"enabled"`
+	DefaultBranch  *string           `json:"defaultBranch"`
+	Counts         CryptoAssetCounts `json:"counts"`
+	DismissedCount int64             `json:"dismissedCount"`
+	// LeakedPrivateKeys: Private keys committed to the repository, among the
+	// live assets. Each is recorded by type and place only.
+	LeakedPrivateKeys int64 `json:"leakedPrivateKeys"`
+	// LastScan: The newest finished scan, which the counts are of. Null before
+	// the first.
+	LastScan    *CodeCryptoScan `json:"lastScan"`
+	RunningScan *CodeCryptoScan `json:"runningScan"`
+	// ScanRequestedAt: Set between a scan being asked for and the scanner
+	// starting it.
+	ScanRequestedAt *string `json:"scanRequestedAt"`
+	// LastError: Why the last look at the repository, or its last scan, failed.
+	LastError *string `json:"lastError"`
+	CreatedAt string  `json:"createdAt"`
+}
+
+// CodeCryptoRepositoryCreate is the `CodeCryptoRepositoryCreate` schema.
+type CodeCryptoRepositoryCreate struct {
+	// InstallationID: One of the organization's connected GitHub App
+	// installations.
+	InstallationID int64 `json:"installationId"`
+	// Repo: `owner/name`.
+	Repo string `json:"repo"`
+}
+
+// CodeCryptoRepositoryList is the `CodeCryptoRepositoryList` schema.
+type CodeCryptoRepositoryList struct {
+	// AppConfigured: Whether this server has a GitHub App. Without one nothing
+	// is scanned.
+	AppConfigured bool                           `json:"appConfigured"`
+	Repositories  []CodeCryptoRepository         `json:"repositories"`
+	Limits        CodeCryptoRepositoryListLimits `json:"limits"`
+}
+
+// CodeCryptoRepositoryUpdate is the `CodeCryptoRepositoryUpdate` schema.
+type CodeCryptoRepositoryUpdate struct {
+	Enabled *bool `json:"enabled,omitempty"`
+}
+
+// CodeCryptoScan is the `CodeCryptoScan` schema.
+type CodeCryptoScan struct {
+	ID string `json:"id"`
+	// CommitSha: The commit that was scanned.
+	CommitSha string `json:"commitSha"`
+	Branch    string `json:"branch"`
+	// ScannerVersion: The scanner's version. A repository is scanned again when
+	// it changes.
+	ScannerVersion string `json:"scannerVersion"`
+	// Status: One of "running", "done", "failed".
+	Status string `json:"status"`
+	// Trigger: `push`: the default branch moved or the scanner changed.
+	// `manual`: somebody asked.
+	//
+	// One of "push", "manual".
+	Trigger      string `json:"trigger"`
+	FilesScanned int64  `json:"filesScanned"`
+	AssetsCount  int64  `json:"assetsCount"`
+	// CapsHit: The caps the scan ran into, so a capped scan never reads as a
+	// complete one: `file-count`, `file-size`, `total-bytes`, `assets-per-file`,
+	// `tree` (GitHub truncated the tree listing) and `assets` (more were found
+	// than a scan keeps). Empty when the scan read everything.
+	CapsHit []string `json:"capsHit"`
+	// SkippedCounts: Every file left out, by reason: `unsupported`,
+	// `excluded-directory`, `lockfile`, `too-large`, `binary`, `generated`,
+	// `asset-cap`, `file-cap`, `total-bytes-cap`, `unread`.
+	SkippedCounts map[string]int64 `json:"skippedCounts"`
+	Error         *string          `json:"error"`
+	StartedAt     string           `json:"startedAt"`
+	FinishedAt    *string          `json:"finishedAt"`
+}
+
+// CodeCryptoSettings is the `CodeCryptoSettings` schema.
+type CodeCryptoSettings struct {
+	// PrCheckEnabled: Whether pull request checks carry the cryptography
+	// section: annotations for the RSA and elliptic-curve cryptography a pull
+	// request introduces, at `defaultNewClassicalSeverity`.
+	PrCheckEnabled bool `json:"prCheckEnabled"`
+}
+
+// CodeCryptoSettingsUpdate is the `CodeCryptoSettingsUpdate` schema.
+type CodeCryptoSettingsUpdate struct {
+	PrCheckEnabled *bool `json:"prCheckEnabled,omitempty"`
+}
+
 // CommitmentCoverage is the `CommitmentCoverage` schema.
 type CommitmentCoverage struct {
 	// Available: False when every in-scope account was excluded; 'we cannot
@@ -6830,6 +6982,252 @@ type CreditPot struct {
 	LimitedByExpiry bool `json:"limitedByExpiry"`
 	// Urgency: One of "critical", "warning", "ok", "unknown".
 	Urgency string `json:"urgency"`
+}
+
+// CryptoAsset is the `CryptoAsset` schema.
+type CryptoAsset struct {
+	// Key: The asset's stable identity, which a dismissal is recorded against.
+	// Made of where the asset is and the algorithm it uses, so a key rotated to
+	// another algorithm is a new asset.
+	Key string `json:"key"`
+	// Label: The algorithm with what sizes it.
+	Label     string                `json:"label"`
+	Source    CryptoInventorySource `json:"source"`
+	Location  CryptoAssetLocation   `json:"location"`
+	Algorithm string                `json:"algorithm"`
+	// KeySize: Key size in bits.
+	KeySize *int64  `json:"keySize,omitempty"`
+	Curve   *string `json:"curve,omitempty"`
+	// Usage: One of "key-exchange", "encryption", "signature", "certificate",
+	// "stored-key", "ssh-host-key", "ssh-user-key", "library".
+	Usage    string         `json:"usage"`
+	Status   QuantumStatus  `json:"status"`
+	Priority CryptoPriority `json:"priority"`
+	// Confidence: One of "confirmed", "likely", "possible".
+	Confidence string `json:"confidence"`
+	// RuleID: What produced the asset.
+	RuleID string `json:"ruleId"`
+	// Detail: What the source knows beyond the common fields: the provider's own
+	// word for a policy (`value`), the groups it offers (`list`), a fingerprint,
+	// a `note`. Scalars only, and never a key, a certificate or a secret.
+	Detail    map[string]any   `json:"detail"`
+	Dismissal *CryptoDismissal `json:"dismissal,omitempty"`
+}
+
+// CryptoAssetCounts is the `CryptoAssetCounts` schema.
+type CryptoAssetCounts struct {
+	Total      int64                       `json:"total"`
+	ByStatus   CryptoAssetCountsByStatus   `json:"byStatus"`
+	ByPriority CryptoAssetCountsByPriority `json:"byPriority"`
+}
+
+// CryptoAssetList is the `CryptoAssetList` schema.
+type CryptoAssetList struct {
+	// Assets: Most urgent first: priority, then status, then location. At most
+	// `limit`.
+	Assets []CryptoAsset `json:"assets"`
+	// TotalCount: How many assets match the filters, before `limit`.
+	TotalCount  int64                 `json:"totalCount"`
+	Counts      CryptoInventoryCounts `json:"counts"`
+	GeneratedAt string                `json:"generatedAt"`
+}
+
+// CryptoAssetLocation is the `CryptoAssetLocation` schema.
+type CryptoAssetLocation = any
+
+// CryptoDeadlineSet is the `CryptoDeadlineSet` schema.
+type CryptoDeadlineSet struct {
+	Source CryptoDeadlineSetSource `json:"source"`
+	// Scope: Who the dates bind.
+	Scope      string                        `json:"scope"`
+	Milestones []CryptoDeadlineSetMilestones `json:"milestones"`
+}
+
+// CryptoDismissal is the `CryptoDismissal` schema.
+type CryptoDismissal struct {
+	AssetKey string `json:"assetKey"`
+	// DismissedAt: When the asset was accepted.
+	DismissedAt string `json:"dismissedAt"`
+	// DismissedBy: Display name or email of whoever accepted it; null when
+	// unknown.
+	DismissedBy *string `json:"dismissedBy"`
+	// Reason: The operator's note, when they left one.
+	Reason *string `json:"reason"`
+}
+
+// CryptoDismissalCreate is the `CryptoDismissalCreate` schema.
+type CryptoDismissalCreate struct {
+	// AssetKey: An asset's `key`, as the asset list returns it.
+	AssetKey string  `json:"assetKey"`
+	Reason   *string `json:"reason,omitempty"`
+}
+
+// CryptoEndpoint is the `CryptoEndpoint` schema.
+type CryptoEndpoint struct {
+	ID   string `json:"id"`
+	Host string `json:"host"`
+	Port int64  `json:"port"`
+	// Protocol: One of "tls", "ssh".
+	Protocol string `json:"protocol"`
+	// Origin: `manual`: added by hand. `discovered`: read from a synced
+	// resource, or an SSH host the organization already connects to.
+	//
+	// One of "manual", "discovered".
+	Origin string `json:"origin"`
+	// Enabled: A disabled endpoint is listed and never probed.
+	Enabled     bool                    `json:"enabled"`
+	Resource    *CryptoEndpointResource `json:"resource"`
+	CreatedAt   string                  `json:"createdAt"`
+	CreatedBy   *string                 `json:"createdBy"`
+	Status      CryptoEndpointStatus    `json:"status"`
+	LatestProbe *CryptoEndpointProbe    `json:"latestProbe"`
+}
+
+// CryptoEndpointCreate is the `CryptoEndpointCreate` schema.
+type CryptoEndpointCreate struct {
+	// Host: A hostname, `host:port`, or an `https://` URL (only its host and
+	// port are kept).
+	Host string `json:"host"`
+	// Port: Defaults to 443 for `tls` and 22 for `ssh`. A port in `host` wins.
+	Port *int64 `json:"port,omitempty"`
+	// Protocol: One of "tls", "ssh".
+	Protocol *string `json:"protocol,omitempty"`
+}
+
+// CryptoEndpointList is the `CryptoEndpointList` schema.
+type CryptoEndpointList struct {
+	Endpoints         []CryptoEndpoint         `json:"endpoints"`
+	ProbingEnabled    bool                     `json:"probingEnabled"`
+	DiscoveredOmitted int64                    `json:"discoveredOmitted"`
+	Limits            CryptoEndpointListLimits `json:"limits"`
+}
+
+// CryptoEndpointProbe is the `CryptoEndpointProbe` schema.
+type CryptoEndpointProbe struct {
+	CheckedAt  string  `json:"checkedAt"`
+	TLSVersion *string `json:"tlsVersion"`
+	// NegotiatedGroup: The key exchange group an ordinary handshake negotiated,
+	// when it could be read.
+	NegotiatedGroup *string `json:"negotiatedGroup"`
+	// HybridSupported: Whether the server accepts a hybrid key exchange.
+	// `unconfirmed`: it answered with a classical group in a way that does not
+	// rule a hybrid out. Null when the probe could not test it.
+	//
+	// One of "yes", "no", "unconfirmed".
+	HybridSupported *string `json:"hybridSupported"`
+	PqOnlySupported *bool   `json:"pqOnlySupported"`
+	// Certificate: The leaf certificate's public key. The certificate is not
+	// kept.
+	Certificate *CryptoEndpointProbeCertificate `json:"certificate"`
+	SSH         *CryptoEndpointProbeSSH         `json:"ssh"`
+	// ErrorClass: Why the probe did not finish; null when it did.
+	ErrorClass *string `json:"errorClass"`
+}
+
+// CryptoEndpointStatus: The key exchange the latest probe found. `unreachable`:
+// the probe did not get through (a private address, a refused connection, a
+// timeout), which says nothing about the endpoint's cryptography. `not-probed`:
+// no probe has run yet.
+type CryptoEndpointStatus = string
+
+// The values CryptoEndpointStatus takes.
+const (
+	CryptoEndpointStatusVulnerable  CryptoEndpointStatus = "vulnerable"
+	CryptoEndpointStatusUnknown     CryptoEndpointStatus = "unknown"
+	CryptoEndpointStatusHybrid      CryptoEndpointStatus = "hybrid"
+	CryptoEndpointStatusPq          CryptoEndpointStatus = "pq"
+	CryptoEndpointStatusUnreachable CryptoEndpointStatus = "unreachable"
+	CryptoEndpointStatusNotProbed   CryptoEndpointStatus = "not-probed"
+)
+
+// CryptoEndpointUpdate is the `CryptoEndpointUpdate` schema.
+type CryptoEndpointUpdate struct {
+	// Host: A hostname, `host:port`, or an `https://` URL (only its host and
+	// port are kept).
+	Host *string `json:"host,omitempty"`
+	// Port: Defaults to 443 for `tls` and 22 for `ssh`. A port in `host` wins.
+	Port *int64 `json:"port,omitempty"`
+	// Protocol: One of "tls", "ssh".
+	Protocol *string `json:"protocol,omitempty"`
+	Enabled  *bool   `json:"enabled,omitempty"`
+}
+
+// CryptoForgeLink is the `CryptoForgeLink` schema.
+type CryptoForgeLink struct {
+	// Connected: Whether the organization has a namespace on
+	// git.infrawrench.com.
+	Connected bool `json:"connected"`
+	// URL: The namespace's Cryptography page on the forge. Null when not
+	// connected, or when the caller lacks `git:read`.
+	URL *string `json:"url"`
+}
+
+// CryptoInventoryCounts is the `CryptoInventoryCounts` schema.
+type CryptoInventoryCounts struct {
+	Total      int64                           `json:"total"`
+	ByStatus   CryptoInventoryCountsByStatus   `json:"byStatus"`
+	ByPriority CryptoInventoryCountsByPriority `json:"byPriority"`
+	BySource   CryptoInventoryCountsBySource   `json:"bySource"`
+}
+
+// CryptoInventorySource: `infrastructure`: a synced resource's field its plugin
+// flags. `endpoint`: what an endpoint negotiated in a probe. `held-key`: a key
+// Infrawrench holds for the organization.
+type CryptoInventorySource = string
+
+// The values CryptoInventorySource takes.
+const (
+	CryptoInventorySourceInfrastructure CryptoInventorySource = "infrastructure"
+	CryptoInventorySourceEndpoint       CryptoInventorySource = "endpoint"
+	CryptoInventorySourceHeldKey        CryptoInventorySource = "held-key"
+)
+
+// CryptoPriority: 1: key exchange and encryption (what is recorded today is
+// decrypted later). 2: long-lived signing roots, certificates, SSH host keys and
+// stored keys. 3: short-lived authentication signatures. 4: inventory signals,
+// and everything already hybrid or post-quantum.
+type CryptoPriority = float64
+
+// CryptoSettings is the `CryptoSettings` schema.
+type CryptoSettings struct {
+	// ProbingEnabled: Whether endpoints are probed at all, on schedule or by
+	// hand.
+	ProbingEnabled bool `json:"probingEnabled"`
+	// DefaultNewClassicalSeverity: How severe RSA or elliptic-curve cryptography
+	// a change introduces is in a review, unless a repository says otherwise.
+	//
+	// One of "note", "should-fix", "must-fix".
+	DefaultNewClassicalSeverity string `json:"defaultNewClassicalSeverity"`
+}
+
+// CryptoSettingsUpdate is the `CryptoSettingsUpdate` schema.
+type CryptoSettingsUpdate struct {
+	ProbingEnabled *bool `json:"probingEnabled,omitempty"`
+	// DefaultNewClassicalSeverity: How severe RSA or elliptic-curve cryptography
+	// a change introduces is in a review, unless a repository says otherwise.
+	//
+	// One of "note", "should-fix", "must-fix".
+	DefaultNewClassicalSeverity *string `json:"defaultNewClassicalSeverity,omitempty"`
+}
+
+// CryptoSummary is the `CryptoSummary` schema.
+type CryptoSummary struct {
+	Counts         CryptoInventoryCounts  `json:"counts"`
+	DismissedCount int64                  `json:"dismissedCount"`
+	Endpoints      CryptoSummaryEndpoints `json:"endpoints"`
+	ProbingEnabled bool                   `json:"probingEnabled"`
+	Timeline       CryptoTimeline         `json:"timeline"`
+	GeneratedAt    string                 `json:"generatedAt"`
+}
+
+// CryptoTimeline: The published deadlines, each with the document it comes from.
+type CryptoTimeline struct {
+	// Nist: NIST IR 8547 (final, 27 October 2026): quantum-vulnerable public-key
+	// cryptography is deprecated after 2030 and disallowed after 2035, whatever
+	// the key size.
+	Nist      CryptoTimelineNist `json:"nist"`
+	UsFederal CryptoDeadlineSet  `json:"usFederal"`
+	Cnsa      CryptoDeadlineSet  `json:"cnsa"`
 }
 
 // CurrencyConfig is the `CurrencyConfig` schema.
@@ -16396,6 +16794,27 @@ const (
 	PrCheckConclusionFailure PrCheckConclusion = "failure"
 )
 
+// PrCheckCryptoSection: The cryptography section: RSA and elliptic-curve
+// cryptography the pull request introduces, found by static analysis of the
+// changed files. Absent when the organization turned the section off, and on
+// checks made before it existed.
+type PrCheckCryptoSection struct {
+	// Severity: The organization's severity for newly introduced classical
+	// cryptography.
+	//
+	// One of "note", "should-fix", "must-fix".
+	Severity string `json:"severity"`
+	// Introduced: Most severe first. Capped; `introducedCount` is not.
+	Introduced      []PrCheckCryptoSectionIntroduced `json:"introduced"`
+	IntroducedCount int64                            `json:"introducedCount"`
+	FilesScanned    int64                            `json:"filesScanned"`
+	// CapsHit: Caps the section ran into: `changes`, `file-count`, `file-size`,
+	// `assets-per-file`, `findings`. Empty when every changed file the scanner
+	// has rules for was read.
+	CapsHit       []string         `json:"capsHit"`
+	SkippedCounts map[string]int64 `json:"skippedCounts"`
+}
+
 // PrCheckEstimateSide is the `PrCheckEstimateSide` schema.
 type PrCheckEstimateSide struct {
 	MonthlyAmount float64 `json:"monthlyAmount"`
@@ -16440,13 +16859,14 @@ type PrCheckPreviewInput = any
 
 // PrCheckReport is the `PrCheckReport` schema.
 type PrCheckReport struct {
-	GeneratedAt string               `json:"generatedAt"`
-	Files       []PrCheckReportFiles `json:"files"`
-	Changes     []PrCheckChange      `json:"changes"`
-	Totals      PrCheckReportTotals  `json:"totals"`
-	Blast       PrCheckReportBlast   `json:"blast"`
-	Notes       []string             `json:"notes"`
-	Truncated   bool                 `json:"truncated"`
+	GeneratedAt string                `json:"generatedAt"`
+	Files       []PrCheckReportFiles  `json:"files"`
+	Changes     []PrCheckChange       `json:"changes"`
+	Totals      PrCheckReportTotals   `json:"totals"`
+	Blast       PrCheckReportBlast    `json:"blast"`
+	Notes       []string              `json:"notes"`
+	Truncated   bool                  `json:"truncated"`
+	Crypto      *PrCheckCryptoSection `json:"crypto,omitempty"`
 }
 
 // PrCheckRepository is the `PrCheckRepository` schema.
@@ -17042,6 +17462,21 @@ type PushedCostRow struct {
 	// calling organization. Omit to attribute it to the source itself.
 	AccountID *string `json:"accountId,omitempty"`
 }
+
+// QuantumStatus: `vulnerable`: RSA, DSA, Diffie-Hellman and elliptic-curve
+// algorithms. `hybrid`: a classical and a post-quantum algorithm together. `pq`:
+// post-quantum only. `not-affected`: symmetric ciphers and hashes. `unknown`:
+// the algorithm could not be read, which is never counted as safe.
+type QuantumStatus = string
+
+// The values QuantumStatus takes.
+const (
+	QuantumStatusVulnerable  QuantumStatus = "vulnerable"
+	QuantumStatusHybrid      QuantumStatus = "hybrid"
+	QuantumStatusPq          QuantumStatus = "pq"
+	QuantumStatusNotAffected QuantumStatus = "not-affected"
+	QuantumStatusUnknown     QuantumStatus = "unknown"
+)
 
 // QueryMonitor is the `QueryMonitor` schema.
 type QueryMonitor struct {
@@ -18164,6 +18599,7 @@ const (
 	ResourceTypeIDAntiAffinityGroup              ResourceTypeID = "anti-affinity-group"
 	ResourceTypeIDAPI                            ResourceTypeID = "api"
 	ResourceTypeIDAPIGateway                     ResourceTypeID = "api-gateway"
+	ResourceTypeIDAPIGatewayDomain               ResourceTypeID = "api-gateway-domain"
 	ResourceTypeIDAPIKey                         ResourceTypeID = "api-key"
 	ResourceTypeIDAPIToken                       ResourceTypeID = "api-token"
 	ResourceTypeIDApmApplication                 ResourceTypeID = "apm-application"
@@ -18210,8 +18646,12 @@ const (
 	ResourceTypeIDAzureDNSZone                   ResourceTypeID = "azure-dns-zone"
 	ResourceTypeIDAzureEventHub                  ResourceTypeID = "azure-event-hub"
 	ResourceTypeIDAzureFirewall                  ResourceTypeID = "azure-firewall"
+	ResourceTypeIDAzureFrontDoor                 ResourceTypeID = "azure-front-door"
+	ResourceTypeIDAzureFrontDoorDomain           ResourceTypeID = "azure-front-door-domain"
+	ResourceTypeIDAzureFrontDoorEndpoint         ResourceTypeID = "azure-front-door-endpoint"
 	ResourceTypeIDAzureFunctionApp               ResourceTypeID = "azure-function-app"
 	ResourceTypeIDAzureKeyVault                  ResourceTypeID = "azure-key-vault"
+	ResourceTypeIDAzureKeyVaultKey               ResourceTypeID = "azure-key-vault-key"
 	ResourceTypeIDAzureLoadBalancer              ResourceTypeID = "azure-load-balancer"
 	ResourceTypeIDAzureLogAnalytics              ResourceTypeID = "azure-log-analytics"
 	ResourceTypeIDAzureManagedIdentity           ResourceTypeID = "azure-managed-identity"
@@ -18273,6 +18713,7 @@ const (
 	ResourceTypeIDBuild                          ResourceTypeID = "build"
 	ResourceTypeIDBurnAlert                      ResourceTypeID = "burn-alert"
 	ResourceTypeIDByokCredential                 ResourceTypeID = "byok-credential"
+	ResourceTypeIDCaPool                         ResourceTypeID = "ca-pool"
 	ResourceTypeIDCacheRule                      ResourceTypeID = "cache-rule"
 	ResourceTypeIDCachedContent                  ResourceTypeID = "cached-content"
 	ResourceTypeIDCapellaAllowedCidr             ResourceTypeID = "capella-allowed-cidr"
@@ -18297,6 +18738,7 @@ const (
 	ResourceTypeIDCerebrasModelVersion           ResourceTypeID = "cerebras-model-version"
 	ResourceTypeIDCertificate                    ResourceTypeID = "certificate"
 	ResourceTypeIDCertificateAuthority           ResourceTypeID = "certificate-authority"
+	ResourceTypeIDCertificateManagerCertificate  ResourceTypeID = "certificate-manager-certificate"
 	ResourceTypeIDChAPIKey                       ResourceTypeID = "ch-api-key"
 	ResourceTypeIDChBackup                       ResourceTypeID = "ch-backup"
 	ResourceTypeIDChClickpipe                    ResourceTypeID = "ch-clickpipe"
@@ -18516,6 +18958,7 @@ const (
 	ResourceTypeIDDyno                           ResourceTypeID = "dyno"
 	ResourceTypeIDEbsVolume                      ResourceTypeID = "ebs-volume"
 	ResourceTypeIDEc2Instance                    ResourceTypeID = "ec2-instance"
+	ResourceTypeIDEc2KeyPair                     ResourceTypeID = "ec2-key-pair"
 	ResourceTypeIDEcrRepository                  ResourceTypeID = "ecr-repository"
 	ResourceTypeIDEcsInstance                    ResourceTypeID = "ecs-instance"
 	ResourceTypeIDEcsService                     ResourceTypeID = "ecs-service"
@@ -18621,6 +19064,7 @@ const (
 	ResourceTypeIDHybridEnvironment              ResourceTypeID = "hybrid-environment"
 	ResourceTypeIDHyperdrive                     ResourceTypeID = "hyperdrive"
 	ResourceTypeIDIamRole                        ResourceTypeID = "iam-role"
+	ResourceTypeIDIamServerCertificate           ResourceTypeID = "iam-server-certificate"
 	ResourceTypeIDIamUser                        ResourceTypeID = "iam-user"
 	ResourceTypeIDImage                          ResourceTypeID = "image"
 	ResourceTypeIDIncident                       ResourceTypeID = "incident"
@@ -18680,6 +19124,7 @@ const (
 	ResourceTypeIDJfrogXrayWatch                 ResourceTypeID = "jfrog-xray-watch"
 	ResourceTypeIDJob                            ResourceTypeID = "job"
 	ResourceTypeIDJwtTemplate                    ResourceTypeID = "jwt-template"
+	ResourceTypeIDK8sCertificate                 ResourceTypeID = "k8s-certificate"
 	ResourceTypeIDK8sCluster                     ResourceTypeID = "k8s-cluster"
 	ResourceTypeIDK8sConfigmap                   ResourceTypeID = "k8s-configmap"
 	ResourceTypeIDK8sCronjob                     ResourceTypeID = "k8s-cronjob"
@@ -18747,6 +19192,7 @@ const (
 	ResourceTypeIDMarkerSetting                  ResourceTypeID = "marker-setting"
 	ResourceTypeIDMediaAsset                     ResourceTypeID = "media-asset"
 	ResourceTypeIDMember                         ResourceTypeID = "member"
+	ResourceTypeIDMemberSSHKey                   ResourceTypeID = "member-ssh-key"
 	ResourceTypeIDMemcachedInstance              ResourceTypeID = "memcached-instance"
 	ResourceTypeIDMemorystoreMemcached           ResourceTypeID = "memorystore-memcached"
 	ResourceTypeIDMemorystoreRedis               ResourceTypeID = "memorystore-redis"
@@ -19152,6 +19598,7 @@ const (
 	ResourceTypeIDSSHKey                         ResourceTypeID = "ssh-key"
 	ResourceTypeIDSSHTarget                      ResourceTypeID = "ssh-target"
 	ResourceTypeIDSSLCertificate                 ResourceTypeID = "ssl-certificate"
+	ResourceTypeIDSSLPolicy                      ResourceTypeID = "ssl-policy"
 	ResourceTypeIDSsmParameter                   ResourceTypeID = "ssm-parameter"
 	ResourceTypeIDStack                          ResourceTypeID = "stack"
 	ResourceTypeIDStackOutput                    ResourceTypeID = "stack-output"
@@ -19221,6 +19668,7 @@ const (
 	ResourceTypeIDTrainingProject                ResourceTypeID = "training-project"
 	ResourceTypeIDTranscript                     ResourceTypeID = "transcript"
 	ResourceTypeIDTranscription                  ResourceTypeID = "transcription"
+	ResourceTypeIDTransferServer                 ResourceTypeID = "transfer-server"
 	ResourceTypeIDTransformation                 ResourceTypeID = "transformation"
 	ResourceTypeIDTrigger                        ResourceTypeID = "trigger"
 	ResourceTypeIDTrustedOrigin                  ResourceTypeID = "trusted-origin"
@@ -19274,6 +19722,7 @@ const (
 	ResourceTypeIDVaultPkiRole                   ResourceTypeID = "vault-pki-role"
 	ResourceTypeIDVaultPolicy                    ResourceTypeID = "vault-policy"
 	ResourceTypeIDVaultToken                     ResourceTypeID = "vault-token"
+	ResourceTypeIDVaultTransitKey                ResourceTypeID = "vault-transit-key"
 	ResourceTypeIDVcn                            ResourceTypeID = "vcn"
 	ResourceTypeIDVectorStore                    ResourceTypeID = "vector-store"
 	ResourceTypeIDVectorizeIndex                 ResourceTypeID = "vectorize-index"
@@ -22203,13 +22652,13 @@ type TabTarget struct {
 	// Kind: One of "dashboard", "account", "resource", "agents", "costs",
 	// "savings", "cost-reports", "resource-reports", "cost-canvases",
 	// "k8s-efficiency", "invoices", "graph", "logs", "changes", "expiring",
-	// "posture", "vulnerabilities", "compliance", "access-review", "jit-access",
-	// "offboarding", "backups", "home", "wallboard", "calendar", "runbooks",
-	// "query-monitors", "dns", "iac", "environment-diff", "environments",
-	// "env-files", "ssh-fanout", "metric-alerts", "probes", "heartbeats",
-	// "status-pages", "quotas", "price-catalog", "migration-estimates",
-	// "incidents", "slos", "services", "delivery", "ci", "workflows",
-	// "settings", "chat", "linux-app".
+	// "posture", "crypto", "vulnerabilities", "compliance", "access-review",
+	// "jit-access", "offboarding", "backups", "home", "wallboard", "calendar",
+	// "runbooks", "query-monitors", "dns", "iac", "environment-diff",
+	// "environments", "env-files", "ssh-fanout", "metric-alerts", "probes",
+	// "heartbeats", "status-pages", "quotas", "price-catalog",
+	// "migration-estimates", "incidents", "slos", "services", "delivery", "ci",
+	// "workflows", "settings", "chat", "linux-app".
 	Kind           string      `json:"kind"`
 	DashboardID    *string     `json:"dashboardId,omitempty"`
 	AccountID      *string     `json:"accountId,omitempty"`
@@ -23579,6 +24028,21 @@ type CiResourceOutputsSecretVersions struct {
 	CreatedAt *string `json:"createdAt"`
 }
 
+// CodeCryptoAssetLocation is an object the spec declares inline.
+type CodeCryptoAssetLocation struct {
+	// Kind: One of "file".
+	Kind   string `json:"kind"`
+	Path   string `json:"path"`
+	Line   int64  `json:"line"`
+	Column int64  `json:"column"`
+}
+
+// CodeCryptoRepositoryListLimits is an object the spec declares inline.
+type CodeCryptoRepositoryListLimits struct {
+	MaxRepositories        int64 `json:"maxRepositories"`
+	ScanNowCooldownSeconds int64 `json:"scanNowCooldownSeconds"`
+}
+
 // CommitmentReportOptionsProviders is an object the spec declares inline.
 type CommitmentReportOptionsProviders struct {
 	PluginID    PluginID `json:"pluginId"`
@@ -23922,6 +24386,113 @@ type CredentialFieldProviderOptions struct {
 type CredentialFieldHelpLink struct {
 	Label string `json:"label"`
 	URL   string `json:"url"`
+}
+
+// CryptoAssetCountsByStatus is an object the spec declares inline.
+type CryptoAssetCountsByStatus struct {
+	Vulnerable  int64 `json:"vulnerable"`
+	Hybrid      int64 `json:"hybrid"`
+	Pq          int64 `json:"pq"`
+	NotAffected int64 `json:"not-affected"`
+	Unknown     int64 `json:"unknown"`
+}
+
+// CryptoAssetCountsByPriority is an object the spec declares inline.
+type CryptoAssetCountsByPriority struct {
+	1 int64 `json:"1"`
+	2 int64 `json:"2"`
+	3 int64 `json:"3"`
+	4 int64 `json:"4"`
+}
+
+// CryptoDeadlineSetSource is an object the spec declares inline.
+type CryptoDeadlineSetSource struct {
+	Name  string `json:"name"`
+	Title string `json:"title"`
+	// Published: ISO date, or year and month.
+	Published string `json:"published"`
+	URL       string `json:"url"`
+}
+
+// CryptoDeadlineSetMilestones is an object the spec declares inline.
+type CryptoDeadlineSetMilestones struct {
+	Date   string `json:"date"`
+	Action string `json:"action"`
+}
+
+// CryptoEndpointResource is an object the spec declares inline.
+type CryptoEndpointResource struct {
+	PluginID       string `json:"pluginId"`
+	AccountID      string `json:"accountId"`
+	ResourceTypeID string `json:"resourceTypeId"`
+	ResourceID     string `json:"resourceId"`
+	Field          string `json:"field"`
+	DisplayName    string `json:"displayName"`
+	// Count: How many resources name this endpoint; this is the first of them.
+	Count int64 `json:"count"`
+}
+
+// CryptoEndpointListLimits is an object the spec declares inline.
+type CryptoEndpointListLimits struct {
+	ManualPerOrganization     int64 `json:"manualPerOrganization"`
+	DiscoveredPerOrganization int64 `json:"discoveredPerOrganization"`
+	ProbeIntervalHours        int64 `json:"probeIntervalHours"`
+	ProbeNowCooldownSeconds   int64 `json:"probeNowCooldownSeconds"`
+}
+
+// CryptoEndpointProbeCertificate is an object the spec declares inline.
+type CryptoEndpointProbeCertificate struct {
+	Algorithm string  `json:"algorithm"`
+	KeySize   *int64  `json:"keySize"`
+	Curve     *string `json:"curve"`
+}
+
+// CryptoEndpointProbeSSH is an object the spec declares inline.
+type CryptoEndpointProbeSSH struct {
+	Banner            *string  `json:"banner"`
+	KexAlgorithms     []string `json:"kexAlgorithms"`
+	HostKeyAlgorithms []string `json:"hostKeyAlgorithms"`
+}
+
+// CryptoInventoryCountsByStatus is an object the spec declares inline.
+type CryptoInventoryCountsByStatus struct {
+	Vulnerable  int64 `json:"vulnerable"`
+	Hybrid      int64 `json:"hybrid"`
+	Pq          int64 `json:"pq"`
+	NotAffected int64 `json:"not-affected"`
+	Unknown     int64 `json:"unknown"`
+}
+
+// CryptoInventoryCountsByPriority is an object the spec declares inline.
+type CryptoInventoryCountsByPriority struct {
+	1 int64 `json:"1"`
+	2 int64 `json:"2"`
+	3 int64 `json:"3"`
+	4 int64 `json:"4"`
+}
+
+// CryptoInventoryCountsBySource is an object the spec declares inline.
+type CryptoInventoryCountsBySource struct {
+	Infrastructure int64 `json:"infrastructure"`
+	Endpoint       int64 `json:"endpoint"`
+	HeldKey        int64 `json:"held-key"`
+}
+
+// CryptoSummaryEndpoints is an object the spec declares inline.
+type CryptoSummaryEndpoints struct {
+	Total    int64                          `json:"total"`
+	ByStatus CryptoSummaryEndpointsByStatus `json:"byStatus"`
+	// DiscoveredOmitted: Discovered endpoints past the organization's cap, which
+	// are not kept or probed.
+	DiscoveredOmitted int64 `json:"discoveredOmitted"`
+}
+
+// CryptoTimelineNist is an object the spec declares inline.
+type CryptoTimelineNist struct {
+	Source          CryptoTimelineNistSource       `json:"source"`
+	DeprecatedAfter int64                          `json:"deprecatedAfter"`
+	DisallowedAfter int64                          `json:"disallowedAfter"`
+	Milestones      []CryptoTimelineNistMilestones `json:"milestones"`
 }
 
 // CustomCostUploadUploadedBy is an object the spec declares inline.
@@ -24941,6 +25512,30 @@ type PrCheckChangeWarnings struct {
 	Message  string `json:"message"`
 }
 
+// PrCheckCryptoSectionIntroduced is an object the spec declares inline.
+type PrCheckCryptoSectionIntroduced struct {
+	AssetKey  string `json:"assetKey"`
+	Path      string `json:"path"`
+	Line      int64  `json:"line"`
+	Algorithm string `json:"algorithm"`
+	// Usage: One of "key-exchange", "encryption", "signature", "certificate",
+	// "stored-key", "ssh-host-key", "ssh-user-key", "library".
+	Usage string `json:"usage"`
+	// Status: One of "vulnerable", "hybrid", "pq", "not-affected", "unknown".
+	Status string `json:"status"`
+	RuleID string `json:"ruleId"`
+	Title  string `json:"title"`
+	// Severity: The organization's severity for what is quantum-vulnerable;
+	// `note` for an algorithm that could not be read and for a dependency
+	// signal.
+	//
+	// One of "note", "should-fix", "must-fix".
+	Severity string `json:"severity"`
+	// LeakedPrivateKey: A private key committed in the pull request. Its type
+	// and place only.
+	LeakedPrivateKey bool `json:"leakedPrivateKey"`
+}
+
 // PrCheckReportFiles is an object the spec declares inline.
 type PrCheckReportFiles struct {
 	Path string `json:"path"`
@@ -25669,6 +26264,34 @@ type CostForecastSeriesScenariosContributions struct {
 	// Kind: One of "one_off", "recurring", "rate_change".
 	Kind   string  `json:"kind"`
 	Amount float64 `json:"amount"`
+}
+
+// CryptoSummaryEndpointsByStatus is an object the spec declares inline.
+type CryptoSummaryEndpointsByStatus struct {
+	Vulnerable  int64 `json:"vulnerable"`
+	Unknown     int64 `json:"unknown"`
+	Hybrid      int64 `json:"hybrid"`
+	Pq          int64 `json:"pq"`
+	Unreachable int64 `json:"unreachable"`
+	NotProbed   int64 `json:"not-probed"`
+}
+
+// CryptoTimelineNistSource is an object the spec declares inline.
+type CryptoTimelineNistSource struct {
+	Name  string `json:"name"`
+	Title string `json:"title"`
+	// Published: ISO date, or year and month.
+	Published string `json:"published"`
+	URL       string `json:"url"`
+	Doi       string `json:"doi"`
+}
+
+// CryptoTimelineNistMilestones is an object the spec declares inline.
+type CryptoTimelineNistMilestones struct {
+	Year int64 `json:"year"`
+	// Action: One of "deprecated", "disallowed".
+	Action string `json:"action"`
+	Scope  string `json:"scope"`
 }
 
 // EnvironmentCaptureDraftMemberFieldMetaValueOptions is an object the spec
