@@ -1,7 +1,7 @@
-// github.com/Infrawrench/infrawrench-go v1.138.0 | MIT | Copyright (c) 2026 Infrawrench Services, Inc.
+// github.com/Infrawrench/infrawrench-go v1.139.0 | MIT | Copyright (c) 2026 Infrawrench Services, Inc.
 // https://github.com/Infrawrench/Infrawrench
 //
-// Generated from the Infrawrench API OpenAPI 3.1 spec (API version 1.138.0).
+// Generated from the Infrawrench API OpenAPI 3.1 spec (API version 1.139.0).
 //
 // DO NOT EDIT. Regenerate with:
 //   pnpm --filter @infrawrench/web generate:sdk
@@ -3614,10 +3614,14 @@ func (n *AlertRulesDeliveriesNamespace) List(ctx context.Context, params *AlertR
 // APIKeysNamespace is `client.apiKeys`.
 type APIKeysNamespace struct {
 	t *transport
+
+	// Revoke: `client.apiKeys.revoke`.
+	Revoke *APIKeysRevokeNamespace
 }
 
 func newAPIKeysNamespace(t *transport) *APIKeysNamespace {
 	n := &APIKeysNamespace{t: t}
+	n.Revoke = newAPIKeysRevokeNamespace(t)
 	return n
 }
 
@@ -3676,31 +3680,6 @@ func (n *APIKeysNamespace) List(ctx context.Context, params *APIKeysListParams, 
 	return out, nil
 }
 
-// APIKeysRevokeParams holds the parameters for `client.apiKeys.revoke`.
-type APIKeysRevokeParams struct {
-	// OrgID: Organization id
-	//
-	// Falls back to the client's `orgId` when omitted.
-	OrgID *string
-	ID    string
-}
-
-// Revoke: Revoke an API key
-//
-// _Requires permission: `apikeys:write`._
-//
-// POST /api/org/{orgId}/api-keys/{id}/revoke
-func (n *APIKeysNamespace) Revoke(ctx context.Context, params APIKeysRevokeParams, opts ...RequestOption) (*OK, error) {
-	r := newRequest(http.MethodPost, "/api/org/{orgId}/api-keys/{id}/revoke")
-	r.setPath("orgId", params.OrgID)
-	r.setPath("id", params.ID)
-	var out *OK
-	if err := n.t.do(ctx, r, &out, opts); err != nil {
-		return out, err
-	}
-	return out, nil
-}
-
 // APIKeysRotateParams holds the parameters for `client.apiKeys.rotate`.
 type APIKeysRotateParams struct {
 	// OrgID: Organization id
@@ -3722,6 +3701,67 @@ func (n *APIKeysNamespace) Rotate(ctx context.Context, params APIKeysRotateParam
 	r.setPath("orgId", params.OrgID)
 	r.setPath("id", params.ID)
 	var out *CreatedAPIKey
+	if err := n.t.do(ctx, r, &out, opts); err != nil {
+		return out, err
+	}
+	return out, nil
+}
+
+// APIKeysRevokeNamespace is `client.apiKeys.revoke`.
+type APIKeysRevokeNamespace struct {
+	t *transport
+}
+
+func newAPIKeysRevokeNamespace(t *transport) *APIKeysRevokeNamespace {
+	n := &APIKeysRevokeNamespace{t: t}
+	return n
+}
+
+// APIKeysRevokeCreateParams holds the parameters for
+// `client.apiKeys.revoke.create`.
+type APIKeysRevokeCreateParams struct {
+	// Body: the JSON request body.
+	Body RevokeAPIKeyByPossessionRequest
+}
+
+// Create: Revoke an API key you hold
+//
+// Revokes the key in the body, whichever organization it belongs to. No
+// credentials are needed: holding the key is the authorization, so anyone who
+// finds a leaked key can end its access at once. The organization's audit log
+// records the revocation.
+//
+// POST /api/api-keys/revoke
+func (n *APIKeysRevokeNamespace) Create(ctx context.Context, params APIKeysRevokeCreateParams, opts ...RequestOption) (*RevokeAPIKeyByPossessionResult, error) {
+	r := newRequest(http.MethodPost, "/api/api-keys/revoke")
+	r.setJSONBody(params.Body)
+	var out *RevokeAPIKeyByPossessionResult
+	if err := n.t.do(ctx, r, &out, opts); err != nil {
+		return out, err
+	}
+	return out, nil
+}
+
+// APIKeysRevokePostOrgOrgIDAPIKeysIDRevokeParams holds the parameters for
+// `client.apiKeys.revoke.postOrgOrgIdApiKeysIdRevoke`.
+type APIKeysRevokePostOrgOrgIDAPIKeysIDRevokeParams struct {
+	// OrgID: Organization id
+	//
+	// Falls back to the client's `orgId` when omitted.
+	OrgID *string
+	ID    string
+}
+
+// PostOrgOrgIDAPIKeysIDRevoke: Revoke an API key
+//
+// _Requires permission: `apikeys:write`._
+//
+// POST /api/org/{orgId}/api-keys/{id}/revoke
+func (n *APIKeysRevokeNamespace) PostOrgOrgIDAPIKeysIDRevoke(ctx context.Context, params APIKeysRevokePostOrgOrgIDAPIKeysIDRevokeParams, opts ...RequestOption) (*OK, error) {
+	r := newRequest(http.MethodPost, "/api/org/{orgId}/api-keys/{id}/revoke")
+	r.setPath("orgId", params.OrgID)
+	r.setPath("id", params.ID)
+	var out *OK
 	if err := n.t.do(ctx, r, &out, opts); err != nil {
 		return out, err
 	}

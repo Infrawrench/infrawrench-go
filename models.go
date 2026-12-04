@@ -1,7 +1,7 @@
-// github.com/Infrawrench/infrawrench-go v1.138.0 | MIT | Copyright (c) 2026 Infrawrench Services, Inc.
+// github.com/Infrawrench/infrawrench-go v1.139.0 | MIT | Copyright (c) 2026 Infrawrench Services, Inc.
 // https://github.com/Infrawrench/Infrawrench
 //
-// Generated from the Infrawrench API OpenAPI 3.1 spec (API version 1.138.0).
+// Generated from the Infrawrench API OpenAPI 3.1 spec (API version 1.139.0).
 //
 // DO NOT EDIT. Regenerate with:
 //   pnpm --filter @infrawrench/web generate:sdk
@@ -19966,6 +19966,25 @@ type RevnuCheckoutMeasurement struct {
 type RevnuConsentRefresh struct {
 	// Updated: Unpaid checkouts whose saved consent was updated.
 	Updated int64 `json:"updated"`
+}
+
+// RevokeAPIKeyByPossessionRequest is the `RevokeApiKeyByPossessionRequest`
+// schema.
+//
+// Spec schema: `RevokeApiKeyByPossessionRequest`.
+type RevokeAPIKeyByPossessionRequest struct {
+	// Key: The whole plaintext key, `iwk_` prefix included.
+	Key string `json:"key"`
+}
+
+// RevokeAPIKeyByPossessionResult is the `RevokeApiKeyByPossessionResult` schema.
+//
+// Spec schema: `RevokeApiKeyByPossessionResult`.
+type RevokeAPIKeyByPossessionResult struct {
+	// Revoked: True when this request revoked the key. False when the key was
+	// already revoked or is not an Infrawrench API key; either way it no longer
+	// authenticates.
+	Revoked bool `json:"revoked"`
 }
 
 // RightsizingListResponse is the `RightsizingListResponse` schema.
