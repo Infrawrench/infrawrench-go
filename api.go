@@ -1,7 +1,7 @@
-// github.com/Infrawrench/infrawrench-go v1.139.0 | MIT | Copyright (c) 2026 Infrawrench Services, Inc.
+// github.com/Infrawrench/infrawrench-go v1.140.0 | MIT | Copyright (c) 2026 Infrawrench Services, Inc.
 // https://github.com/Infrawrench/Infrawrench
 //
-// Generated from the Infrawrench API OpenAPI 3.1 spec (API version 1.139.0).
+// Generated from the Infrawrench API OpenAPI 3.1 spec (API version 1.140.0).
 //
 // DO NOT EDIT. Regenerate with:
 //   pnpm --filter @infrawrench/web generate:sdk
@@ -175,6 +175,8 @@ type APIV1Client struct {
 	GithubIssues *GithubIssuesNamespace
 	// Heartbeats: `client.heartbeats`.
 	Heartbeats *HeartbeatsNamespace
+	// Hosting: `client.hosting`.
+	Hosting *HostingNamespace
 	// Iac: `client.iac`.
 	Iac *IacNamespace
 	// IdleFindings: `client.idleFindings`.
@@ -411,6 +413,7 @@ func NewAPIV1Client(opts ...ClientOption) *APIV1Client {
 	c.Github = newGithubNamespace(t)
 	c.GithubIssues = newGithubIssuesNamespace(t)
 	c.Heartbeats = newHeartbeatsNamespace(t)
+	c.Hosting = newHostingNamespace(t)
 	c.Iac = newIacNamespace(t)
 	c.IdleFindings = newIdleFindingsNamespace(t)
 	c.Incidents = newIncidentsNamespace(t)
@@ -20117,6 +20120,143 @@ func (n *HeartbeatsNamespace) Update(ctx context.Context, params HeartbeatsUpdat
 	r.setPath("heartbeatId", params.HeartbeatID)
 	r.setJSONBody(params.Body)
 	var out *Heartbeat
+	if err := n.t.do(ctx, r, &out, opts); err != nil {
+		return out, err
+	}
+	return out, nil
+}
+
+// HostingNamespace is `client.hosting`.
+type HostingNamespace struct {
+	t *transport
+
+	// Settings: `client.hosting.settings`.
+	Settings *HostingSettingsNamespace
+}
+
+func newHostingNamespace(t *transport) *HostingNamespace {
+	n := &HostingNamespace{t: t}
+	n.Settings = newHostingSettingsNamespace(t)
+	return n
+}
+
+// HostingProjectsParams holds the parameters for `client.hosting.projects`.
+//
+// Every field is optional; pass nil to take the defaults.
+type HostingProjectsParams struct {
+	// OrgID: Organization id
+	//
+	// Falls back to the client's `orgId` when omitted.
+	OrgID *string
+}
+
+// Projects: List Ombud hosted projects in the organization
+//
+// _Requires permission: `git:read`._
+//
+// GET /api/org/{orgId}/hosting/projects
+func (n *HostingNamespace) Projects(ctx context.Context, params *HostingProjectsParams, opts ...RequestOption) (*OrgHostingProjectList, error) {
+	r := newRequest(http.MethodGet, "/api/org/{orgId}/hosting/projects")
+	if params != nil {
+		r.setPath("orgId", params.OrgID)
+	}
+	var out *OrgHostingProjectList
+	if err := n.t.do(ctx, r, &out, opts); err != nil {
+		return out, err
+	}
+	return out, nil
+}
+
+// HostingUsageParams holds the parameters for `client.hosting.usage`.
+//
+// Every field is optional; pass nil to take the defaults.
+type HostingUsageParams struct {
+	// OrgID: Organization id
+	//
+	// Falls back to the client's `orgId` when omitted.
+	OrgID *string
+	Month *string
+}
+
+// Usage: Get monthly managed hosting usage and estimated cost
+//
+// _Requires permission: `git:read`._
+//
+// GET /api/org/{orgId}/hosting/usage
+func (n *HostingNamespace) Usage(ctx context.Context, params *HostingUsageParams, opts ...RequestOption) (*OrgHostingUsageSummary, error) {
+	r := newRequest(http.MethodGet, "/api/org/{orgId}/hosting/usage")
+	if params != nil {
+		r.setPath("orgId", params.OrgID)
+		r.addQuery("month", params.Month)
+	}
+	var out *OrgHostingUsageSummary
+	if err := n.t.do(ctx, r, &out, opts); err != nil {
+		return out, err
+	}
+	return out, nil
+}
+
+// HostingSettingsNamespace is `client.hosting.settings`.
+type HostingSettingsNamespace struct {
+	t *transport
+}
+
+func newHostingSettingsNamespace(t *transport) *HostingSettingsNamespace {
+	n := &HostingSettingsNamespace{t: t}
+	return n
+}
+
+// HostingSettingsGetParams holds the parameters for
+// `client.hosting.settings.get`.
+//
+// Every field is optional; pass nil to take the defaults.
+type HostingSettingsGetParams struct {
+	// OrgID: Organization id
+	//
+	// Falls back to the client's `orgId` when omitted.
+	OrgID *string
+}
+
+// Get: Get organization-wide Ombud hosting limits and pricing
+//
+// _Requires permission: `git:read`._
+//
+// GET /api/org/{orgId}/hosting/settings
+func (n *HostingSettingsNamespace) Get(ctx context.Context, params *HostingSettingsGetParams, opts ...RequestOption) (*OrgHostingSettings, error) {
+	r := newRequest(http.MethodGet, "/api/org/{orgId}/hosting/settings")
+	if params != nil {
+		r.setPath("orgId", params.OrgID)
+	}
+	var out *OrgHostingSettings
+	if err := n.t.do(ctx, r, &out, opts); err != nil {
+		return out, err
+	}
+	return out, nil
+}
+
+// HostingSettingsUpdateParams holds the parameters for
+// `client.hosting.settings.update`.
+type HostingSettingsUpdateParams struct {
+	// OrgID: Organization id
+	//
+	// Falls back to the client's `orgId` when omitted.
+	OrgID *string
+	// Body: the JSON request body.
+	Body OrgHostingLimitsPatch
+}
+
+// Update: Update organization-wide Neon and AWS hosting limits
+//
+// _Requires permission: `git:admin`._
+//
+// PUT /api/org/{orgId}/hosting/settings
+//
+// Raises on 400: Bad request
+func (n *HostingSettingsNamespace) Update(ctx context.Context, params HostingSettingsUpdateParams, opts ...RequestOption) (*OrgHostingSettings, error) {
+	r := newRequest(http.MethodPut, "/api/org/{orgId}/hosting/settings")
+	r.setPath("orgId", params.OrgID)
+	r.setJSONBody(params.Body)
+	var out *OrgHostingSettings
 	if err := n.t.do(ctx, r, &out, opts); err != nil {
 		return out, err
 	}

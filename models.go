@@ -1,7 +1,7 @@
-// github.com/Infrawrench/infrawrench-go v1.139.0 | MIT | Copyright (c) 2026 Infrawrench Services, Inc.
+// github.com/Infrawrench/infrawrench-go v1.140.0 | MIT | Copyright (c) 2026 Infrawrench Services, Inc.
 // https://github.com/Infrawrench/Infrawrench
 //
-// Generated from the Infrawrench API OpenAPI 3.1 spec (API version 1.139.0).
+// Generated from the Infrawrench API OpenAPI 3.1 spec (API version 1.140.0).
 //
 // DO NOT EDIT. Regenerate with:
 //   pnpm --filter @infrawrench/web generate:sdk
@@ -15662,6 +15662,148 @@ type OrgConfigWorkflow struct {
 
 // OrgConfigWorkflowTrigger is the `OrgConfigWorkflowTrigger` schema.
 type OrgConfigWorkflowTrigger = any
+
+// OrgHostingComponentPrice is the `OrgHostingComponentPrice` schema.
+type OrgHostingComponentPrice struct {
+	// Component: One of "workers_requests", "workers_cpu_ms", "lambda_requests",
+	// "lambda_gb_seconds", "lambda_snapstart_cache_gb_seconds",
+	// "lambda_snapstart_restore_gb", "neon_cu_hours", "neon_storage_gib_hours",
+	// "registry_storage_gib_hours", "custom_domains".
+	Component string `json:"component"`
+	Label     string `json:"label"`
+	// Category: One of "workers", "lambda", "neon", "hyperdrive", "registry",
+	// "domains".
+	Category             string  `json:"category"`
+	UnitLabel            string  `json:"unitLabel"`
+	UnitDivisor          float64 `json:"unitDivisor"`
+	IncludedMonthlyUnits float64 `json:"includedMonthlyUnits"`
+	PriceMicrosPerBlock  float64 `json:"priceMicrosPerBlock"`
+	RateSummary          string  `json:"rateSummary"`
+	Ejectable            bool    `json:"ejectable"`
+}
+
+// OrgHostingLimits is the `OrgHostingLimits` schema.
+type OrgHostingLimits struct {
+	NeonMinCu                 float64 `json:"neonMinCu"`
+	NeonMaxCu                 float64 `json:"neonMaxCu"`
+	NeonSuspendTimeoutSeconds int64   `json:"neonSuspendTimeoutSeconds"`
+	NeonMaxStorageGb          int64   `json:"neonMaxStorageGb"`
+	NeonMaxPreviewBranches    int64   `json:"neonMaxPreviewBranches"`
+	NeonPreviewBranchTTLHours int64   `json:"neonPreviewBranchTtlHours"`
+	NeonMonthlyBudgetCents    *int64  `json:"neonMonthlyBudgetCents"`
+	// NeonRegion: One of "aws-us-east-1", "aws-us-east-2", "aws-us-west-2",
+	// "aws-eu-central-1", "aws-ap-southeast-1".
+	NeonRegion          string `json:"neonRegion"`
+	AWSMemoryMb         int64  `json:"awsMemoryMb"`
+	AWSTimeoutSeconds   int64  `json:"awsTimeoutSeconds"`
+	AWSMaxConcurrency   int64  `json:"awsMaxConcurrency"`
+	AWSSnapStartEnabled bool   `json:"awsSnapStartEnabled"`
+	// AWSRegion: One of "us-east-1", "us-east-2", "us-west-2", "eu-west-1",
+	// "eu-central-1", "ap-southeast-1", "ap-northeast-1".
+	AWSRegion                   string `json:"awsRegion"`
+	AWSMonthlyBudgetCents       *int64 `json:"awsMonthlyBudgetCents"`
+	SkewProtectionMaxAgeSeconds int64  `json:"skewProtectionMaxAgeSeconds"`
+	MaxRetainedVersions         int64  `json:"maxRetainedVersions"`
+	// DefaultPreviewProtection: One of "auto", "public", "repo_members",
+	// "password".
+	DefaultPreviewProtection  string `json:"defaultPreviewProtection"`
+	MonthlyHostingBudgetCents *int64 `json:"monthlyHostingBudgetCents"`
+}
+
+// OrgHostingLimitsPatch is the `OrgHostingLimitsPatch` schema.
+type OrgHostingLimitsPatch struct {
+	NeonMinCu                 *float64 `json:"neonMinCu,omitempty"`
+	NeonMaxCu                 *float64 `json:"neonMaxCu,omitempty"`
+	NeonSuspendTimeoutSeconds *int64   `json:"neonSuspendTimeoutSeconds,omitempty"`
+	NeonMaxStorageGb          *int64   `json:"neonMaxStorageGb,omitempty"`
+	NeonMaxPreviewBranches    *int64   `json:"neonMaxPreviewBranches,omitempty"`
+	NeonPreviewBranchTTLHours *int64   `json:"neonPreviewBranchTtlHours,omitempty"`
+	NeonMonthlyBudgetCents    *int64   `json:"neonMonthlyBudgetCents,omitempty"`
+	// NeonRegion: One of "aws-us-east-1", "aws-us-east-2", "aws-us-west-2",
+	// "aws-eu-central-1", "aws-ap-southeast-1".
+	NeonRegion          *string `json:"neonRegion,omitempty"`
+	AWSMemoryMb         *int64  `json:"awsMemoryMb,omitempty"`
+	AWSTimeoutSeconds   *int64  `json:"awsTimeoutSeconds,omitempty"`
+	AWSMaxConcurrency   *int64  `json:"awsMaxConcurrency,omitempty"`
+	AWSSnapStartEnabled *bool   `json:"awsSnapStartEnabled,omitempty"`
+	// AWSRegion: One of "us-east-1", "us-east-2", "us-west-2", "eu-west-1",
+	// "eu-central-1", "ap-southeast-1", "ap-northeast-1".
+	AWSRegion                   *string `json:"awsRegion,omitempty"`
+	AWSMonthlyBudgetCents       *int64  `json:"awsMonthlyBudgetCents,omitempty"`
+	SkewProtectionMaxAgeSeconds *int64  `json:"skewProtectionMaxAgeSeconds,omitempty"`
+	MaxRetainedVersions         *int64  `json:"maxRetainedVersions,omitempty"`
+	// DefaultPreviewProtection: One of "auto", "public", "repo_members",
+	// "password".
+	DefaultPreviewProtection  *string `json:"defaultPreviewProtection,omitempty"`
+	MonthlyHostingBudgetCents *int64  `json:"monthlyHostingBudgetCents,omitempty"`
+}
+
+// OrgHostingProjectList is the `OrgHostingProjectList` schema.
+type OrgHostingProjectList struct {
+	Projects []OrgHostingProjectSummary `json:"projects"`
+}
+
+// OrgHostingProjectSummary is the `OrgHostingProjectSummary` schema.
+type OrgHostingProjectSummary struct {
+	ID                 string `json:"id"`
+	RepositoryID       string `json:"repositoryId"`
+	RepositoryFullName string `json:"repositoryFullName"`
+	Slug               string `json:"slug"`
+	// Runtime: One of "static", "worker", "hybrid".
+	Runtime       string `json:"runtime"`
+	ProductionURL string `json:"productionUrl"`
+	// EjectStatus: One of "managed", "ejecting", "partial", "ejected".
+	EjectStatus       string `json:"ejectStatus"`
+	CloudflareEjected bool   `json:"cloudflareEjected"`
+	NeonEjected       bool   `json:"neonEjected"`
+	AWSEjected        bool   `json:"awsEjected"`
+	// PreviewProtection: One of "auto", "public", "repo_members", "password".
+	PreviewProtection     string  `json:"previewProtection"`
+	ActivePreviewBranches int64   `json:"activePreviewBranches"`
+	CustomDomainCount     int64   `json:"customDomainCount"`
+	LastDeployedAt        *string `json:"lastDeployedAt"`
+}
+
+// OrgHostingSettings is the `OrgHostingSettings` schema.
+type OrgHostingSettings struct {
+	OrganizationID string                     `json:"organizationId"`
+	Limits         OrgHostingLimits           `json:"limits"`
+	PreviewDomain  string                     `json:"previewDomain"`
+	RegistryHost   string                     `json:"registryHost"`
+	Pricing        []OrgHostingComponentPrice `json:"pricing"`
+	UpdatedAt      *string                    `json:"updatedAt"`
+}
+
+// OrgHostingUsageLine is the `OrgHostingUsageLine` schema.
+type OrgHostingUsageLine struct {
+	// Component: One of "workers_requests", "workers_cpu_ms", "lambda_requests",
+	// "lambda_gb_seconds", "lambda_snapstart_cache_gb_seconds",
+	// "lambda_snapstart_restore_gb", "neon_cu_hours", "neon_storage_gib_hours",
+	// "registry_storage_gib_hours", "custom_domains".
+	Component string `json:"component"`
+	Label     string `json:"label"`
+	// Category: One of "workers", "lambda", "neon", "hyperdrive", "registry",
+	// "domains".
+	Category            string  `json:"category"`
+	UnitLabel           string  `json:"unitLabel"`
+	TotalUnits          float64 `json:"totalUnits"`
+	IncludedUnits       float64 `json:"includedUnits"`
+	BillableUnits       float64 `json:"billableUnits"`
+	EstimatedCostMicros float64 `json:"estimatedCostMicros"`
+	RateSummary         string  `json:"rateSummary"`
+}
+
+// OrgHostingUsageSummary is the `OrgHostingUsageSummary` schema.
+type OrgHostingUsageSummary struct {
+	Month                    string                `json:"month"`
+	Lines                    []OrgHostingUsageLine `json:"lines"`
+	TotalEstimatedCostMicros float64               `json:"totalEstimatedCostMicros"`
+	ActiveProjects           int64                 `json:"activeProjects"`
+	ManagedProjects          int64                 `json:"managedProjects"`
+	EjectedProjects          int64                 `json:"ejectedProjects"`
+	ActivePreviewBranches    int64                 `json:"activePreviewBranches"`
+	CustomDomains            int64                 `json:"customDomains"`
+}
 
 // OrgMember is the `OrgMember` schema.
 type OrgMember struct {
